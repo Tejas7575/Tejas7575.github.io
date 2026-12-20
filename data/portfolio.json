@@ -461,11 +461,11 @@
       "title": "51-Class Audio Recognition Pipeline",
       "subtitle": "YAMNet-SED ONNX · 4.37 ms latency · 84.31% Fold 5 accuracy",
       "layers": [
-        { "name": "Audio Ingest", "detail": "16 kHz mono · >5s sliding windows", "color": "#38BDF8" },
-        { "name": "Log-Mel Patch", "detail": "Pure NumPy STFT · 10×96×64 bins", "color": "#60A5FA" },
-        { "name": "YAMNet Core", "detail": "AudioSet-pretrained frozen backbone", "color": "#818CF8" },
-        { "name": "Attention SED", "detail": "Temporal attention + max-pool head", "color": "#A78BFA" },
-        { "name": "Calibrated Gate", "detail": "thr=0.660 · 77.1% unknown rejection", "color": "#2DD4BF" }
+        { "name": "Audio Ingest", "detail": "16 kHz mono · >5s sliding windows", "color": "#F7E6C4" },
+        { "name": "Log-Mel Patch", "detail": "Pure NumPy STFT · 10×96×64 bins", "color": "#D6B274" },
+        { "name": "YAMNet Core", "detail": "AudioSet-pretrained frozen backbone", "color": "#A8C7FA" },
+        { "name": "Attention SED", "detail": "Temporal attention + max-pool head", "color": "#C4B5FD" },
+        { "name": "Calibrated Gate", "detail": "thr=0.660 · 77.1% unknown rejection", "color": "#6EE7B7" }
       ],
       "stages": [
         { "id": "ingest", "label": "01 Ingest", "summary": "Decodes .wav/.mp3/.mpeg audio, splits recordings longer than 5s into overlapping windows, and extracts 64-bin Log-Mel patches in pure NumPy." },
@@ -480,11 +480,11 @@
       "title": "Leak-Free Rare-Failure Pipeline",
       "subtitle": "UCI AI4I 2020 · 3.39% failures · 0.972 ROC-AUC",
       "layers": [
-        { "name": "6 Sensors", "detail": "Type, Temp, RPM, Torque, Tool wear", "color": "#F59E0B" },
-        { "name": "Clean Split", "detail": "Drops IDs & post-failure flags", "color": "#38BDF8" },
-        { "name": "sklearn Pipe", "detail": "OneHot + StandardScaler (train only)", "color": "#6366F1" },
-        { "name": "Weighted RF", "detail": "100 trees · class_weight=balanced", "color": "#818CF8" },
-        { "name": "SHAP Explain", "detail": "Per-sensor +/− risk attributions", "color": "#2DD4BF" }
+        { "name": "6 Sensors", "detail": "Type, Temp, RPM, Torque, Tool wear", "color": "#E5C17B" },
+        { "name": "Clean Split", "detail": "Drops IDs & post-failure flags", "color": "#F7E6C4" },
+        { "name": "sklearn Pipe", "detail": "OneHot + StandardScaler (train only)", "color": "#A8C7FA" },
+        { "name": "Weighted RF", "detail": "100 trees · class_weight=balanced", "color": "#D6B274" },
+        { "name": "SHAP Explain", "detail": "Per-sensor +/− risk attributions", "color": "#6EE7B7" }
       ],
       "stages": [
         { "id": "ingest", "label": "01 Ingest", "summary": "Accepts only 6 pre-failure physical telemetry sensors; strictly strips UDI, Product ID, and diagnostic flags to prevent target leakage." },
@@ -499,11 +499,11 @@
       "title": "SimPy Virtual-Clock Scheduling",
       "subtitle": "FIFO vs. Strict Priority vs. WFQ · Live WebGL Telemetry",
       "layers": [
-        { "name": "Traffic Gen", "detail": "HIGH / MED / LOW Poisson & bursty", "color": "#FB923C" },
-        { "name": "Virtual Clock", "detail": "Piecewise-linear GPS time V(t)", "color": "#F59E0B" },
-        { "name": "Queue Policy", "detail": "Hot-swap FIFO, Priority, or WFQ", "color": "#38BDF8" },
-        { "name": "WS Stream", "detail": "FastAPI live snapshots & drop events", "color": "#818CF8" },
-        { "name": "3D Telemetry", "detail": "Three.js queue racks + Chart.js", "color": "#2DD4BF" }
+        { "name": "Traffic Gen", "detail": "HIGH / MED / LOW Poisson & bursty", "color": "#E5B17B" },
+        { "name": "Virtual Clock", "detail": "Piecewise-linear GPS time V(t)", "color": "#D6B274" },
+        { "name": "Queue Policy", "detail": "Hot-swap FIFO, Priority, or WFQ", "color": "#F7E6C4" },
+        { "name": "WS Stream", "detail": "FastAPI live snapshots & drop events", "color": "#A8C7FA" },
+        { "name": "3D Telemetry", "detail": "Three.js queue racks + Chart.js", "color": "#6EE7B7" }
       ],
       "stages": [
         { "id": "ingest", "label": "01 Ingest", "summary": "Synthesizes VoIP (400 B), Video (800 B), and Bulk (1400 B) packet streams across a 4-router WAN topology with optional burst spikes." },

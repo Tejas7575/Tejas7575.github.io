@@ -1,12 +1,14 @@
 /* =====================================================================
-   TEJAS G — LIVING AI & ML PORTFOLIO ENGINE
-   Single source of truth: data/portfolio.json + optional local draft
+   TEJAS G — OBSIDIAN ATELIER & LIQUID-GLASS 3D PORTFOLIO ENGINE
+   Smooth RAF-Interpolated 3D Art Gallery Slider + Glass Spotlight
+   + Full Daily Log / Certificate / Project Studio
    ===================================================================== */
 (function () {
   "use strict";
 
   const DRAFT_KEY = "tejas_portfolio_draft_v1";
   const TOKEN_KEY = "tejas_portfolio_gh_token_v1";
+  const LIKES_KEY = "tejas_portfolio_likes_v1";
 
   let baseData = null;
   let data = null;
@@ -20,6 +22,30 @@
   let activeStageId = "ingest";
   let tourTimer = null;
 
+  // 3D Curved Gallery Slider State (smooth spring interpolation)
+  let sliderTarget = 0;
+  let sliderPos = 0;
+  let sliderCards = [];
+  let sliderRafStarted = false;
+  let likedIds = new Set();
+
+  try {
+    const rawLikes = JSON.parse(localStorage.getItem(LIKES_KEY) || "[]");
+    if (Array.isArray(rawLikes)) likedIds = new Set(rawLikes);
+  } catch (_) {}
+
+  // Ambient glow colors curated per project vibe (luxury museum tones)
+  const EXHIBIT_GLOWS = {
+    "sound-intelligence": "radial-gradient(ellipse 55% 50% at 50% 50%, rgba(110, 175, 235, 0.24), rgba(214, 178, 116, 0.12) 48%, transparent 74%)",
+    "simpy-netsim-3d": "radial-gradient(ellipse 55% 50% at 50% 50%, rgba(110, 231, 183, 0.20), rgba(214, 178, 116, 0.12) 48%, transparent 74%)",
+    "resume-ai": "radial-gradient(ellipse 55% 50% at 50% 50%, rgba(182, 172, 245, 0.22), rgba(214, 178, 116, 0.10) 48%, transparent 74%)",
+    "predictive-maintenance": "radial-gradient(ellipse 55% 50% at 50% 50%, rgba(235, 194, 120, 0.26), rgba(148, 120, 82, 0.12) 48%, transparent 74%)",
+    "scapy-3d-lab": "radial-gradient(ellipse 55% 50% at 50% 50%, rgba(125, 200, 235, 0.22), rgba(214, 178, 116, 0.10) 48%, transparent 74%)",
+    "universe-3d-explainer": "radial-gradient(ellipse 55% 50% at 50% 50%, rgba(244, 212, 152, 0.25), rgba(120, 130, 215, 0.14) 48%, transparent 74%)",
+    "ml-projects": "radial-gradient(ellipse 55% 50% at 50% 50%, rgba(168, 199, 250, 0.20), rgba(214, 178, 116, 0.12) 48%, transparent 74%)",
+    "ai-resume-screener": "radial-gradient(ellipse 55% 50% at 50% 50%, rgba(224, 182, 138, 0.24), rgba(157, 122, 71, 0.12) 48%, transparent 74%)",
+  };
+
   const esc = (str) =>
     String(str ?? "")
       .replace(/&/g, "&amp;")
@@ -31,8 +57,7 @@
   const safeUrl = (url) => {
     if (!url) return "";
     const s = String(url).trim();
-    if (/^(https?:|mailto:|assets\/|\.\/)/i.test(s)) return s;
-    return "";
+    return /^(https?:|mailto:|assets\/|\.\/)/i.test(s) ? s : "";
   };
 
   function showToast(msg) {
@@ -41,9 +66,7 @@
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => {
-      el.hidden = true;
-    }, 2800);
+    showToast._t = setTimeout(() => { el.hidden = true; }, 2900);
   }
 
   function formatDate(iso) {
@@ -55,15 +78,10 @@
 
   function todayISO() {
     const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
-  function hasDraft() {
-    return Boolean(localStorage.getItem(DRAFT_KEY));
-  }
+  function hasDraft() { return Boolean(localStorage.getItem(DRAFT_KEY)); }
 
   function saveDraft(updated) {
     updated.meta = updated.meta || {};
@@ -79,13 +97,13 @@
     if (banner) banner.hidden = !hasDraft();
   }
 
-  /* ---------------- RENDER: PROFILE & HERO ---------------- */
+  /* ---------------- RENDER: PROFILE ---------------- */
   function renderProfile() {
     const p = data.profile;
     document.getElementById("brand-name").textContent = p.name;
-    document.getElementById("brand-tagline").textContent = p.tagline;
+    document.getElementById("brand-tagline").textContent = "ai & ml atelier.";
     document.getElementById("hero-status").textContent = p.status;
-    document.getElementById("hero-note").textContent = p.heroNote;
+    document.getElementById("hero-note").textContent = "AI & ML student atelier · 2026";
     document.getElementById("hero-subtitle").textContent = p.subtitle;
     document.getElementById("hero-github-link").href = safeUrl(p.github);
 
@@ -95,7 +113,7 @@
     document.getElementById("about-principles").innerHTML = p.principles
       .map(
         (pr) => `
-        <div class="principle-card">
+        <div class="principle-card glass-panel">
           <span class="principle-num">${esc(pr.num)}</span>
           <h4>${esc(pr.title)}</h4>
           <p>${esc(pr.text)}</p>
@@ -132,69 +150,206 @@
       )
       .join("");
 
-    // Hero mini stats
     document.getElementById("stat-projects").textContent = data.projects.length;
     document.getElementById("stat-logs").textContent = data.dailyLogs.length;
     document.getElementById("stat-certs").textContent = data.certificates.length;
   }
 
-  /* ---------------- RENDER: PROJECTS ---------------- */
-  function renderProjects() {
-    const featured = data.projects.filter((p) => p.featured);
-    const featuredWrap = document.getElementById("featured-projects");
+  /* ---------------- 3D CURVED GLASS GALLERY SLIDER ---------------- */
+  function modWrap(offset, total) {
+    let d = offset % total;
+    if (d > total / 2) d -= total;
+    if (d < -total / 2) d += total;
+    return d;
+  }
 
-    featuredWrap.innerHTML = featured
-      .map((proj, i) => {
-        const rev = i % 2 === 1 ? " is-reverse" : "";
-        const metricsHtml = (proj.metrics || [])
-          .slice(0, 4)
-          .map(
-            (m) => `
-            <div class="metric-chip">
-              <strong>${esc(m.value)}</strong>
-              <span>${esc(m.label)}</span>
-            </div>`
-          )
-          .join("");
+  function activeIndex() {
+    const total = data.projects.length;
+    return ((Math.round(sliderTarget) % total) + total) % total;
+  }
 
-        const liveBtn = safeUrl(proj.liveUrl)
-          ? `<a class="btn-pill btn-outline" href="${esc(safeUrl(proj.liveUrl))}" target="_blank" rel="noopener noreferrer">Live demo ↗</a>`
-          : "";
-        const repoBtn = safeUrl(proj.repoUrl)
-          ? `<a class="btn-pill btn-outline" href="${esc(safeUrl(proj.repoUrl))}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>`
-          : "";
+  function updateDock() {
+    const total = data.projects.length;
+    if (!total) return;
+    const idx = activeIndex();
+    const proj = data.projects[idx];
+    document.getElementById("dock-index").textContent = `${String(idx + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+    document.getElementById("dock-title").textContent = proj.title;
 
+    const liked = likedIds.has(proj.id);
+    const heartBtn = document.getElementById("btn-slide-like");
+    const heartIcon = document.getElementById("dock-heart-icon");
+    heartBtn.classList.toggle("is-liked", liked);
+    heartIcon.textContent = liked ? "♥" : "♡";
+
+    document.querySelectorAll("#gallery-dots .g-dot").forEach((dot, i) => {
+      dot.classList.toggle("is-active", i === idx);
+    });
+
+    const glow = document.getElementById("gallery-ambient-glow");
+    if (glow) {
+      glow.style.background =
+        EXHIBIT_GLOWS[proj.id] ||
+        "radial-gradient(ellipse 52% 48% at 50% 52%, rgba(214, 178, 116, 0.22), transparent 72%)";
+    }
+  }
+
+  function stepSlide(delta) {
+    sliderTarget += delta;
+    updateDock();
+  }
+
+  function goToSlide(targetIdx) {
+    const total = data.projects.length;
+    const current = activeIndex();
+    const diff = modWrap(targetIdx - current, total);
+    sliderTarget += diff;
+    updateDock();
+  }
+
+  function startSliderLoop() {
+    if (sliderRafStarted) return;
+    sliderRafStarted = true;
+
+    function tick() {
+      const total = sliderCards.length;
+      if (total > 0) {
+        sliderPos += (sliderTarget - sliderPos) * 0.085;
+        if (Math.abs(sliderTarget - sliderPos) < 0.0005) sliderPos = sliderTarget;
+
+        const isMobile = window.innerWidth < 760;
+        const spreadX = isMobile ? 215 : 292;
+        const activeIdx = activeIndex();
+
+        sliderCards.forEach((card, i) => {
+          const offset = modWrap(i - sliderPos, total);
+          const absO = Math.abs(offset);
+
+          const tx = offset * spreadX * (1 - Math.min(absO, 3) * 0.05);
+          const tz = 90 - Math.min(absO, 3) * 145;
+          const ry = Math.max(-44, Math.min(44, -offset * 24));
+          const ty = -24 + Math.min(absO, 3) * 12;
+          const sc = Math.max(0.66, 1.02 - absO * 0.14);
+          const op = absO > 2.65 ? 0 : Math.max(0, 1 - absO * 0.27);
+          const blur = absO < 0.4 ? 0 : Math.min(3.5, (absO - 0.35) * 1.15);
+
+          card.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, ${tz.toFixed(2)}px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+          card.style.opacity = op.toFixed(3);
+          card.style.zIndex = String(Math.round(50 - absO * 10));
+          card.style.filter = `blur(${blur.toFixed(2)}px) brightness(${(1 - Math.min(absO, 3) * 0.14).toFixed(2)})`;
+          card.style.pointerEvents = absO > 2.3 ? "none" : "auto";
+          card.classList.toggle("is-active", i === activeIdx);
+        });
+      }
+      requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  function renderSlider() {
+    const track = document.getElementById("slider-track-3d");
+    const dots = document.getElementById("gallery-dots");
+    if (!track || !dots) return;
+
+    track.innerHTML = data.projects
+      .map((proj, idx) => {
+        const primaryMetric = (proj.metrics && proj.metrics[0])
+          ? `${proj.metrics[0].value} · ${proj.metrics[0].label}`
+          : proj.category;
         return `
-        <article class="feature-card accent-${esc(proj.accent || "sky")}${rev} reveal">
-          <span class="feature-watermark" aria-hidden="true">${esc(proj.index || String(i + 1).padStart(2, "0"))}</span>
-          <div class="feature-copy">
-            <span class="feature-eyebrow">${esc(proj.eyebrow || proj.category)}</span>
-            <h3 class="feature-title">${esc(proj.title)}</h3>
-            <p class="feature-desc">${esc(proj.shortDesc)}</p>
-            <div class="feature-metrics">${metricsHtml}</div>
-            <div class="feature-actions">
-              <button type="button" class="btn-pill btn-dark" data-open-project="${esc(proj.id)}">Case study →</button>
-              ${liveBtn}
-              ${repoBtn}
-            </div>
+        <article class="exhibit-card" data-slide-idx="${idx}" aria-label="${esc(proj.title)}">
+          <div class="exhibit-img-wrap">
+            <img src="${esc(safeUrl(proj.cover) || "assets/projects/cover-ml.jpg")}" alt="${esc(proj.title)}" loading="eager" draggable="false" />
+            <div class="exhibit-img-fade"></div>
+            <span class="exhibit-badge">EXHIBIT ${String(idx + 1).padStart(2, "0")} · ${esc(proj.status)}</span>
           </div>
-          <div class="feature-media" data-open-project="${esc(proj.id)}" role="button" tabindex="0" aria-label="Open ${esc(proj.title)} case study">
-            <div class="browser-frame">
-              <div class="browser-dots">
-                <i></i><i></i><i></i>
-                <span>${esc(proj.period || proj.date)} · ${esc(proj.status)}</span>
-              </div>
-              <img src="${esc(safeUrl(proj.cover) || "assets/projects/cover-ml.jpg")}" alt="${esc(proj.title)} preview" loading="lazy" />
+          <div class="exhibit-content">
+            <span class="exhibit-kicker">${esc(proj.eyebrow || proj.category)}</span>
+            <h3 class="exhibit-title">${esc(proj.title)}</h3>
+            <p class="exhibit-desc">${esc(proj.shortDesc)}</p>
+            <div class="exhibit-foot">
+              <span class="exhibit-metric">${esc(primaryMetric)}</span>
+              <button type="button" class="exhibit-cta" data-open-project="${esc(proj.id)}">View Exhibit</button>
             </div>
           </div>
         </article>`;
       })
       .join("");
 
-    // Secondary bento grid (filtered)
+    sliderCards = Array.from(track.querySelectorAll(".exhibit-card"));
+
+    sliderCards.forEach((card, idx) => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("[data-open-project]")) return;
+        if (idx === activeIndex()) {
+          openProjectModal(data.projects[idx].id);
+        } else {
+          goToSlide(idx);
+        }
+      });
+    });
+
+    dots.innerHTML = data.projects
+      .map((_, i) => `<button type="button" class="g-dot${i === activeIndex() ? " is-active" : ""}" data-dot-idx="${i}" aria-label="Go to exhibit ${i + 1}"></button>`)
+      .join("");
+
+    dots.querySelectorAll(".g-dot").forEach((dot) => {
+      dot.addEventListener("click", () => goToSlide(Number(dot.dataset.dotIdx)));
+    });
+
+    updateDock();
+    startSliderLoop();
+  }
+
+  function setupSliderGestures() {
+    const stage = document.getElementById("gallery-stage-3d");
+    if (!stage) return;
+    let dragging = false;
+    let startX = 0;
+    let startTarget = 0;
+    let moved = false;
+
+    stage.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startTarget = sliderTarget;
+      stage.classList.add("is-dragging");
+    });
+
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) moved = true;
+      sliderTarget = startTarget - dx / 260;
+      updateDock();
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (!dragging) return;
+      dragging = false;
+      stage.classList.remove("is-dragging");
+      if (moved) {
+        sliderTarget = Math.round(sliderTarget);
+        updateDock();
+      }
+    });
+
+    stage.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { e.preventDefault(); stepSlide(1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); stepSlide(-1); }
+    });
+  }
+
+  /* ---------------- RENDER: GRID VIEW & INDEX ---------------- */
+  function renderProjects() {
+    renderSlider();
+
     const pool =
       activeProjectFilter === "All"
-        ? data.projects.filter((p) => !p.featured)
+        ? data.projects
         : data.projects.filter((p) => p.category === activeProjectFilter);
 
     const moreWrap = document.getElementById("more-projects");
@@ -205,9 +360,9 @@
           : `<span class="mono-micro">${esc(proj.period || proj.date)}</span>`;
 
         return `
-        <article class="bento-card reveal">
-          <div class="bento-cover" data-open-project="${esc(proj.id)}" role="button" tabindex="0" aria-label="Inspect ${esc(proj.title)}">
-            <img src="${esc(safeUrl(proj.cover) || "assets/projects/cover-ml.jpg")}" alt="${esc(proj.title)} visual" loading="lazy" />
+        <article class="bento-card glass-panel reveal">
+          <div class="bento-cover" data-open-project="${esc(proj.id)}" role="button" tabindex="0">
+            <img src="${esc(safeUrl(proj.cover) || "assets/projects/cover-ml.jpg")}" alt="${esc(proj.title)}" loading="lazy" />
             <span class="bento-status-tag">${esc(proj.status)}</span>
           </div>
           <div class="bento-body">
@@ -218,7 +373,7 @@
               ${(proj.stack || []).slice(0, 4).map((t) => `<span class="tech-tag">${esc(t)}</span>`).join("")}
             </div>
             <div class="bento-foot">
-              <button type="button" class="text-action" data-open-project="${esc(proj.id)}">Read case study →</button>
+              <button type="button" class="text-action" data-open-project="${esc(proj.id)}">View case study →</button>
               ${repoLink}
             </div>
           </div>
@@ -228,19 +383,19 @@
 
     renderProjectIndex();
     observeReveals();
+    attachGlassSpotlights();
   }
 
   function renderProjectIndex() {
     const q = indexQuery.trim().toLowerCase();
     const list = data.projects.filter((p) => {
       if (!q) return true;
-      const hay = `${p.title} ${p.category} ${p.shortDesc} ${(p.stack || []).join(" ")}`.toLowerCase();
-      return hay.includes(q);
+      return `${p.title} ${p.category} ${p.shortDesc} ${(p.stack || []).join(" ")}`.toLowerCase().includes(q);
     });
 
     const wrap = document.getElementById("index-list");
     if (!list.length) {
-      wrap.innerHTML = `<p style="padding:24px 0;color:var(--muted);">No projects match "<strong>${esc(indexQuery)}</strong>".</p>`;
+      wrap.innerHTML = `<p style="padding:24px;color:var(--taupe);">No projects match "<strong>${esc(indexQuery)}</strong>".</p>`;
       return;
     }
 
@@ -275,8 +430,8 @@
       : "";
 
     const linksHtml = [
-      safeUrl(proj.liveUrl) ? `<a class="btn-pill btn-dark" href="${esc(safeUrl(proj.liveUrl))}" target="_blank" rel="noopener noreferrer">Open Live Demo ↗</a>` : "",
-      safeUrl(proj.repoUrl) ? `<a class="btn-pill btn-outline" href="${esc(safeUrl(proj.repoUrl))}" target="_blank" rel="noopener noreferrer">View Source on GitHub ↗</a>` : "",
+      safeUrl(proj.liveUrl) ? `<a class="btn-glass btn-glass-gold btn-sm" href="${esc(safeUrl(proj.liveUrl))}" target="_blank" rel="noopener noreferrer">Open Live Demo ↗</a>` : "",
+      safeUrl(proj.repoUrl) ? `<a class="btn-glass btn-glass-clear btn-sm" href="${esc(safeUrl(proj.repoUrl))}" target="_blank" rel="noopener noreferrer">View Source on GitHub ↗</a>` : "",
     ]
       .filter(Boolean)
       .join("");
@@ -293,9 +448,7 @@
 
     const galleryHtml = (proj.gallery || []).length
       ? `<div class="cs-block"><h4>Evidence &amp; Figures</h4><div class="cs-gallery">${proj.gallery
-          .map(
-            (g) => `<figure><img src="${esc(safeUrl(g.src))}" alt="${esc(g.caption)}" loading="lazy"/><figcaption>${esc(g.caption)}</figcaption></figure>`
-          )
+          .map((g) => `<figure><img src="${esc(safeUrl(g.src))}" alt="${esc(g.caption)}" loading="lazy"/><figcaption>${esc(g.caption)}</figcaption></figure>`)
           .join("")}</div></div>`
       : "";
 
@@ -324,8 +477,7 @@
     const pipelines = data.labPipelines || [];
     if (!pipelines.length) return;
 
-    const tabsEl = document.getElementById("lab-tabs");
-    tabsEl.innerHTML = pipelines
+    document.getElementById("lab-tabs").innerHTML = pipelines
       .map(
         (p, idx) =>
           `<button type="button" class="lab-tab${idx === activePipelineIdx ? " is-active" : ""}" data-lab-idx="${idx}">${esc(p.num)} · ${esc(p.shortLabel)}</button>`
@@ -365,13 +517,10 @@
     }
   }
 
-  /* ---------------- RENDER: DAILY LOG & HEATMAP ---------------- */
+  /* ---------------- RENDER: DAILY JOURNAL & HEATMAP ---------------- */
   function renderDaily() {
     const counts = {};
-    const bump = (iso) => {
-      if (!iso) return;
-      counts[iso] = (counts[iso] || 0) + 1;
-    };
+    const bump = (iso) => { if (iso) counts[iso] = (counts[iso] || 0) + 1; };
     data.dailyLogs.forEach((l) => bump(l.date));
     data.certificates.forEach((c) => bump(c.date));
     data.projects.forEach((p) => bump(p.date));
@@ -381,7 +530,6 @@
     document.getElementById("streak-certs").textContent = data.certificates.length;
     document.getElementById("streak-days").textContent = Object.keys(counts).length;
 
-    // 16 weeks x 7 days ending today (112 cells)
     const grid = document.getElementById("heatmap-grid");
     const today = new Date();
     today.setHours(0, 0, 0, 0);
@@ -396,7 +544,6 @@
     }
     grid.innerHTML = cells.join("");
 
-    // Filtered daily feed sorted newest first
     const sorted = [...data.dailyLogs].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
     const filtered = activeLogFilter === "All" ? sorted : sorted.filter((l) => l.type === activeLogFilter);
 
@@ -410,14 +557,14 @@
 
     const feed = document.getElementById("daily-feed");
     if (!filtered.length) {
-      feed.innerHTML = `<div class="log-card" style="grid-column:1/-1;"><h4>No "${esc(activeLogFilter)}" entries yet.</h4><p>Click <strong>+ Log today's update</strong> above to record one and watch it appear live here.</p></div>`;
+      feed.innerHTML = `<div class="log-card glass-panel" style="grid-column:1/-1;"><h4>No "${esc(activeLogFilter)}" entries yet.</h4><p>Click <strong>+ Log today's entry</strong> above to add one live.</p></div>`;
       return;
     }
 
     feed.innerHTML = filtered
       .map(
         (item) => `
-        <article class="log-card reveal">
+        <article class="log-card glass-panel reveal">
           <div class="log-top">
             <span class="log-date">${esc(formatDate(item.date))}</span>
             <span class="log-type ${typeClass(item.type)}">${esc(item.type)}</span>
@@ -438,37 +585,30 @@
       )
       .join("");
     observeReveals();
+    attachGlassSpotlights();
   }
 
   /* ---------------- RENDER: JOURNEY & CERTIFICATES ---------------- */
   function renderJourney() {
-    const filtered =
-      activeYearFilter === "All"
-        ? data.journey
-        : data.journey.filter((j) => String(j.year) === activeYearFilter);
-
-    document.getElementById("journal-year-display").textContent =
-      activeYearFilter === "All" ? "2026." : `${activeYearFilter}.`;
+    const filtered = activeYearFilter === "All" ? data.journey : data.journey.filter((j) => String(j.year) === activeYearFilter);
+    document.getElementById("journal-year-display").textContent = activeYearFilter === "All" ? "2026." : `${activeYearFilter}.`;
 
     document.getElementById("journey-timeline").innerHTML = filtered
       .map(
         (item) => `
-        <article class="timeline-item reveal">
+        <article class="timeline-item glass-panel reveal">
           <div class="tl-top">
             <span class="tl-date">${esc(item.date)}</span>
             <span class="tl-badge">${esc(item.badge)}</span>
           </div>
           <h4>${esc(item.title)}</h4>
           <p>${esc(item.summary)}</p>
-          ${
-            item.projectId
-              ? `<button type="button" class="tl-link" data-open-project="${esc(item.projectId)}">Inspect project →</button>`
-              : ""
-          }
+          ${item.projectId ? `<button type="button" class="tl-link" data-open-project="${esc(item.projectId)}">View exhibition →</button>` : ""}
         </article>`
       )
       .join("");
     observeReveals();
+    attachGlassSpotlights();
   }
 
   function renderCerts() {
@@ -478,27 +618,26 @@
     const grid = document.getElementById("certs-grid");
     if (!certs.length) {
       grid.innerHTML = `
-        <div class="cert-empty">
+        <div class="cert-empty glass-panel">
           <div>
-            <h4>Your certificate wall is ready.</h4>
-            <p>Add real verified certificates as you earn them—Coursera, NPTEL, Kaggle, Google Cloud, hackathons, or VTU workshops. Each entry appears here with an interactive lightbox preview and updates your activity heatmap automatically.</p>
+            <h4>Your certificate gallery is ready.</h4>
+            <p>Add real verified certificates as you earn them—Coursera, NPTEL, Kaggle, Google Cloud, hackathons, or VTU workshops. Each entry appears here with a framed glass lightbox and updates your activity heatmap automatically.</p>
           </div>
-          <button type="button" class="btn-pill btn-light" id="btn-empty-add-cert">+ Add first certificate</button>
+          <button type="button" class="btn-glass btn-glass-gold" id="btn-empty-add-cert">+ Add first certificate</button>
         </div>`;
-      const btn = document.getElementById("btn-empty-add-cert");
-      if (btn) btn.addEventListener("click", () => openStudio("cert"));
+      document.getElementById("btn-empty-add-cert")?.addEventListener("click", () => openStudio("cert"));
       return;
     }
 
     grid.innerHTML = certs
       .map(
         (c, i) => `
-        <article class="cert-card" data-open-cert="${i}" role="button" tabindex="0">
+        <article class="cert-card glass-panel" data-open-cert="${i}" role="button" tabindex="0">
           ${safeUrl(c.image) ? `<div class="cert-card-thumb"><img src="${esc(safeUrl(c.image))}" alt="${esc(c.title)}" loading="lazy"/></div>` : ""}
           <span class="cert-issuer">${esc(c.issuer)} · ${esc(c.category || "Certified")}</span>
           <h4>${esc(c.title)}</h4>
-          <span class="mono-micro" style="color:var(--muted);">${esc(formatDate(c.date))}${c.credentialId ? ` · ID ${esc(c.credentialId)}` : ""}</span>
-          <span class="text-action" style="margin-top:6px;">View certificate +</span>
+          <span class="mono-micro">${esc(formatDate(c.date))}${c.credentialId ? ` · ID ${esc(c.credentialId)}` : ""}</span>
+          <span class="text-action" style="margin-top:6px;">Inspect credential +</span>
         </article>`
       )
       .join("");
@@ -513,15 +652,12 @@
           ${safeUrl(c.image) ? `<img src="${esc(safeUrl(c.image))}" alt="${esc(c.title)}" class="cs-hero-img" />` : ""}
           ${c.credentialId ? `<div class="cs-block"><h4>Credential ID</h4><p><code>${esc(c.credentialId)}</code></p></div>` : ""}
           ${c.notes ? `<div class="cs-block"><h4>Notes</h4><p>${esc(c.notes)}</p></div>` : ""}
-          ${
-            safeUrl(c.verifyUrl)
-              ? `<div><a class="btn-pill btn-dark" href="${esc(safeUrl(c.verifyUrl))}" target="_blank" rel="noopener noreferrer">Verify Credential ↗</a></div>`
-              : ""
-          }
+          ${safeUrl(c.verifyUrl) ? `<div><a class="btn-glass btn-glass-gold btn-sm" href="${esc(safeUrl(c.verifyUrl))}" target="_blank" rel="noopener noreferrer">Verify Credential ↗</a></div>` : ""}
         `;
         openModal("cert-modal");
       });
     });
+    attachGlassSpotlights();
   }
 
   function renderAll() {
@@ -534,21 +670,39 @@
     updateNavGlider();
   }
 
-  /* ---------------- MODALS ---------------- */
+  /* ---------------- GLASS SPOTLIGHT TRACKING ---------------- */
+  function attachGlassSpotlights() {
+    document.querySelectorAll(".glass-panel:not([data-spot-wired])").forEach((panel) => {
+      panel.setAttribute("data-spot-wired", "1");
+      panel.addEventListener("pointermove", (e) => {
+        const rect = panel.getBoundingClientRect();
+        panel.style.setProperty("--mx", `${((e.clientX - rect.left) / Math.max(1, rect.width)) * 100}%`);
+        panel.style.setProperty("--my", `${((e.clientY - rect.top) / Math.max(1, rect.height)) * 100}%`);
+      }, { passive: true });
+    });
+  }
+
+  /* ---------------- ANIMATED MODALS ---------------- */
   function openModal(id) {
     const el = document.getElementById(id);
     if (!el) return;
     el.hidden = false;
     document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => el.classList.add("is-open"));
+    });
   }
 
   function closeModal(id) {
     const el = document.getElementById(id);
-    if (!el) return;
-    el.hidden = true;
-    if (!document.querySelector(".modal-backdrop:not([hidden])")) {
-      document.body.style.overflow = "";
-    }
+    if (!el || el.hidden) return;
+    el.classList.remove("is-open");
+    setTimeout(() => {
+      el.hidden = true;
+      if (!document.querySelector(".modal-backdrop:not([hidden])")) {
+        document.body.style.overflow = "";
+      }
+    }, 360);
     if (id === "project-modal" && location.hash.startsWith("#project-")) {
       history.replaceState(null, "", location.pathname + location.search);
     }
@@ -556,16 +710,9 @@
 
   function openStudio(tabName = "log") {
     document.querySelectorAll(".studio-tab").forEach((t) => t.classList.toggle("is-active", t.dataset.studioTab === tabName));
-    const tabMap = {
-      log: "form-studio-log",
-      cert: "form-studio-cert",
-      project: "form-studio-project",
-      publish: "studio-publish",
-    };
+    const tabMap = { log: "form-studio-log", cert: "form-studio-cert", project: "form-studio-project", publish: "studio-publish" };
     document.querySelectorAll(".studio-form").forEach((f) => f.classList.toggle("is-active", f.id === tabMap[tabName]));
-    document.querySelectorAll("#studio-modal input[type='date']").forEach((inp) => {
-      if (!inp.value) inp.value = todayISO();
-    });
+    document.querySelectorAll("#studio-modal input[type='date']").forEach((inp) => { if (!inp.value) inp.value = todayISO(); });
     openModal("studio-modal");
   }
 
@@ -585,17 +732,18 @@
     const sectionIds = ["top", "work", "lab", "daily", "certs", "about"];
     const links = document.querySelectorAll(".nav-link");
     const progress = document.getElementById("scroll-progress");
+    const header = document.getElementById("site-header");
 
     function onScroll() {
       const y = window.scrollY;
       const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       if (progress) progress.style.width = `${Math.min(100, (y / docH) * 100)}%`;
+      if (header) header.classList.toggle("is-scrolled", y > 24);
 
       let current = "top";
       for (const id of sectionIds) {
         const el = document.getElementById(id);
-        if (!el) continue;
-        if (el.getBoundingClientRect().top <= 190) current = id;
+        if (el && el.getBoundingClientRect().top <= 200) current = id;
       }
       links.forEach((l) => l.classList.toggle("is-active", l.dataset.section === current));
       updateNavGlider();
@@ -606,13 +754,12 @@
     onScroll();
   }
 
-  /* ---------------- REVEAL OBSERVER ---------------- */
+  /* ---------------- REVEAL OBSERVER (no stuck hidden cards) ---------------- */
   let revealObs = null;
   function revealScrolledPast() {
     const vh = window.innerHeight || 900;
     document.querySelectorAll(".reveal:not(.is-visible)").forEach((el) => {
-      const rect = el.getBoundingClientRect();
-      if (rect.top < vh + 180) {
+      if (el.getBoundingClientRect().top < vh + 220) {
         el.classList.add("is-visible");
         revealObs?.unobserve(el);
       }
@@ -629,7 +776,7 @@
             }
           });
         },
-        { threshold: 0, rootMargin: "160px 0px 160px 0px" }
+        { threshold: 0, rootMargin: "180px 0px 180px 0px" }
       );
       window.addEventListener("scroll", revealScrolledPast, { passive: true });
     }
@@ -637,18 +784,18 @@
     revealScrolledPast();
   }
 
-  /* ---------------- TENSOR MASCOT ---------------- */
+  /* ---------------- TENSOR AUTOMATON ---------------- */
   function setupTensor() {
     const wrap = document.getElementById("tensor-wrap");
     const eyes = document.getElementById("tensor-eyes");
     const bubble = document.getElementById("tensor-bubble");
     const quotes = [
-      "Loss ↓ 0.014 — nice!",
-      "Ready for today's commit ✦",
-      "Check the 3D AI Lab below!",
-      "Epoch +1 complete!",
-      "Remember: leak-free splits!",
-      "Drop a new cert in Paper Trail!",
+      "Loss ↓ 0.014 — refined.",
+      "Welcome to the AI Atelier ✦",
+      "Explore the 3D Gallery below.",
+      "Epoch +1 complete.",
+      "Always leak-free splits.",
+      "Log a certificate in Paper Trail.",
     ];
     let qi = 0;
 
@@ -656,27 +803,19 @@
       if (!eyes || heroPaused) return;
       const rect = wrap.getBoundingClientRect();
       if (rect.width === 0) return;
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const dx = Math.max(-6, Math.min(6, (e.clientX - cx) / 48));
-      const dy = Math.max(-5, Math.min(5, (e.clientY - cy) / 48));
+      const dx = Math.max(-5, Math.min(5, (e.clientX - (rect.left + rect.width / 2)) / 50));
+      const dy = Math.max(-4, Math.min(4, (e.clientY - (rect.top + rect.height / 2)) / 50));
       eyes.setAttribute("transform", `translate(${dx.toFixed(1)}, ${dy.toFixed(1)})`);
-    });
+    }, { passive: true });
 
-    function poke() {
+    const poke = () => {
       wrap.classList.add("is-poked");
       bubble.textContent = quotes[qi % quotes.length];
       qi++;
-      setTimeout(() => wrap.classList.remove("is-poked"), 280);
-    }
-
+      setTimeout(() => wrap.classList.remove("is-poked"), 360);
+    };
     wrap.addEventListener("click", poke);
-    wrap.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        poke();
-      }
-    });
+    wrap.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); poke(); } });
   }
 
   /* ---------------- GITHUB PUBLISH ---------------- */
@@ -696,14 +835,8 @@
     const message = document.getElementById("pub-msg").value.trim() || "Update daily portfolio log";
     const path = (data.meta && data.meta.dataPath) || "data/portfolio.json";
 
-    if (!token) {
-      status.textContent = "Please paste a GitHub Fine-Grained Personal Access Token first.";
-      return;
-    }
-    if (!/^[^/\s]+\/[^/\s]+$/.test(repo)) {
-      status.textContent = "Repository must be in the format owner/repo.";
-      return;
-    }
+    if (!token) { status.textContent = "Please paste a GitHub Fine-Grained Personal Access Token first."; return; }
+    if (!/^[^/\s]+\/[^/\s]+$/.test(repo)) { status.textContent = "Repository must be in the format owner/repo."; return; }
 
     if (remember) localStorage.setItem(TOKEN_KEY, token);
     else localStorage.removeItem(TOKEN_KEY);
@@ -711,42 +844,26 @@
     status.textContent = "Fetching current SHA from GitHub...";
     try {
       const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`;
-      const headers = {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/vnd.github+json",
-      };
+      const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
       const getRes = await fetch(apiUrl, { headers });
       let sha;
-      if (getRes.ok) {
-        const meta = await getRes.json();
-        sha = meta.sha;
-      } else if (getRes.status !== 404) {
-        const err = await getRes.json().catch(() => ({}));
-        throw new Error(err.message || `GitHub GET failed (${getRes.status})`);
-      }
+      if (getRes.ok) sha = (await getRes.json()).sha;
+      else if (getRes.status !== 404) throw new Error((await getRes.json().catch(() => ({}))).message || `GitHub GET failed (${getRes.status})`);
 
       status.textContent = "Committing updated data/portfolio.json...";
       const content = JSON.stringify(data, null, 2) + "\n";
       const putRes = await fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
         method: "PUT",
         headers: { ...headers, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message,
-          content: utf8ToBase64(content),
-          branch,
-          ...(sha ? { sha } : {}),
-        }),
+        body: JSON.stringify({ message, content: utf8ToBase64(content), branch, ...(sha ? { sha } : {}) }),
       });
-      if (!putRes.ok) {
-        const err = await putRes.json().catch(() => ({}));
-        throw new Error(err.message || `GitHub PUT failed (${putRes.status})`);
-      }
+      if (!putRes.ok) throw new Error((await putRes.json().catch(() => ({}))).message || `GitHub PUT failed (${putRes.status})`);
 
       localStorage.removeItem(DRAFT_KEY);
       baseData = JSON.parse(content);
       updateDraftBanner();
-      status.textContent = "Published! GitHub Pages will refresh your live site in ~30–60 seconds.";
-      showToast("Committed live to GitHub ✦");
+      status.textContent = "Published! Both Vercel & GitHub Pages will refresh in ~30–60 seconds.";
+      showToast("Published live to GitHub ✦");
     } catch (err) {
       status.textContent = `Error: ${err.message}`;
     }
@@ -754,21 +871,12 @@
 
   /* ---------------- EVENT WIRING ---------------- */
   function bindEvents() {
-    // Delegate project modal opens
     document.addEventListener("click", (e) => {
       const trigger = e.target.closest("[data-open-project]");
-      if (trigger) {
-        openProjectModal(trigger.dataset.openProject);
-        return;
-      }
+      if (trigger) { openProjectModal(trigger.dataset.openProject); return; }
       const closeBtn = e.target.closest("[data-close-modal]");
-      if (closeBtn) {
-        closeModal(closeBtn.dataset.closeModal);
-        return;
-      }
-      if (e.target.classList.contains("modal-backdrop")) {
-        closeModal(e.target.id);
-      }
+      if (closeBtn) { closeModal(closeBtn.dataset.closeModal); return; }
+      if (e.target.classList.contains("modal-backdrop")) closeModal(e.target.id);
     });
 
     document.addEventListener("keydown", (e) => {
@@ -790,11 +898,41 @@
       });
     });
 
-    // Pause motion
     document.getElementById("btn-hero-pause").addEventListener("click", () => {
       heroPaused = !heroPaused;
       document.body.classList.toggle("is-paused", heroPaused);
       document.getElementById("pause-icon").textContent = heroPaused ? "▶" : "❚❚";
+    });
+
+    // 3D Gallery Slider Controls
+    document.getElementById("btn-slide-prev").addEventListener("click", () => stepSlide(-1));
+    document.getElementById("btn-slide-next").addEventListener("click", () => stepSlide(1));
+    document.getElementById("btn-slide-like").addEventListener("click", () => {
+      const proj = data.projects[activeIndex()];
+      if (!proj) return;
+      if (likedIds.has(proj.id)) {
+        likedIds.delete(proj.id);
+        showToast(`Removed bookmark: ${proj.title}`);
+      } else {
+        likedIds.add(proj.id);
+        showToast(`Bookmarked ${proj.title} ✦`);
+      }
+      localStorage.setItem(LIKES_KEY, JSON.stringify([...likedIds]));
+      updateDock();
+    });
+
+    // View mode toggle: 3D Slider <-> Grid Gallery
+    document.querySelectorAll(".view-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const view = btn.dataset.view;
+        document.querySelectorAll(".view-btn").forEach((b) => {
+          b.classList.toggle("is-active", b === btn);
+          b.setAttribute("aria-selected", String(b === btn));
+        });
+        document.getElementById("slider-view").hidden = view !== "slider";
+        document.getElementById("grid-view").hidden = view !== "grid";
+        if (view === "grid") observeReveals();
+      });
     });
 
     // Project filters
@@ -806,13 +944,11 @@
       renderProjects();
     });
 
-    // Index search
     document.getElementById("index-search").addEventListener("input", (e) => {
       indexQuery = e.target.value;
       renderProjectIndex();
     });
 
-    // Daily log filters
     document.getElementById("daily-filters").addEventListener("click", (e) => {
       const btn = e.target.closest(".filter-pill");
       if (!btn) return;
@@ -821,7 +957,6 @@
       renderDaily();
     });
 
-    // Journey year filter
     document.getElementById("journey-years").addEventListener("click", (e) => {
       const btn = e.target.closest(".year-pill");
       if (!btn) return;
@@ -880,10 +1015,7 @@
     }
 
     document.getElementById("btn-lab-tour").addEventListener("click", () => {
-      if (tourTimer) {
-        stopTour();
-        return;
-      }
+      if (tourTimer) { stopTour(); return; }
       const stages = ["ingest", "reason", "verify"];
       let idx = 0;
       activeStageId = stages[0];
@@ -896,24 +1028,17 @@
       }, 2800);
     });
 
-    // Copy email
     document.getElementById("btn-copy-email").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(data.profile.email);
-        showToast(`Copied ${data.profile.email}`);
-      } catch {
-        showToast(data.profile.email);
-      }
+      try { await navigator.clipboard.writeText(data.profile.email); showToast(`Copied ${data.profile.email}`); }
+      catch { showToast(data.profile.email); }
     });
 
-    // QR flat toggle
     document.getElementById("btn-qr-flat").addEventListener("click", (e) => {
       const cube = document.getElementById("qr-cube");
       cube.classList.toggle("is-flat");
       e.currentTarget.textContent = cube.classList.contains("is-flat") ? "Tilt 3D" : "Scan flat";
     });
 
-    // Studio triggers
     ["btn-open-studio-header", "btn-open-studio-daily", "btn-open-studio-footer"].forEach((id) => {
       document.getElementById(id)?.addEventListener("click", () => openStudio("log"));
     });
@@ -931,7 +1056,7 @@
       tab.addEventListener("click", () => openStudio(tab.dataset.studioTab));
     });
 
-    // Form: Daily Log
+    // Studio Forms
     document.getElementById("form-studio-log").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.currentTarget);
@@ -942,19 +1067,15 @@
         type: String(fd.get("type") || "Learning"),
         title: String(fd.get("title") || "").trim(),
         summary: String(fd.get("summary") || "").trim(),
-        tags: String(fd.get("tags") || "")
-          .split(",")
-          .map((t) => t.trim())
-          .filter(Boolean),
+        tags: String(fd.get("tags") || "").split(",").map((t) => t.trim()).filter(Boolean),
         link: String(fd.get("link") || "").trim(),
       });
       saveDraft(next);
       e.currentTarget.reset();
-      showToast("Daily log added to live preview! Open Publish Live to commit.");
+      showToast("Journal entry added to preview!");
       openStudio("publish");
     });
 
-    // Form: Certificate
     document.getElementById("form-studio-cert").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.currentTarget);
@@ -963,38 +1084,27 @@
       const issuer = String(fd.get("issuer") || "").trim();
       const date = String(fd.get("date") || todayISO());
       const verifyUrl = String(fd.get("verifyUrl") || "").trim();
-
       next.certificates.unshift({
-        id: `cert-${Date.now()}`,
-        title,
-        issuer,
-        date,
+        id: `cert-${Date.now()}`, title, issuer, date,
         category: String(fd.get("category") || "AI & ML").trim(),
         credentialId: String(fd.get("credentialId") || "").trim(),
-        verifyUrl,
-        image: String(fd.get("image") || "").trim(),
+        verifyUrl, image: String(fd.get("image") || "").trim(),
         notes: String(fd.get("notes") || "").trim(),
       });
-
       if (fd.get("alsoLog")) {
         next.dailyLogs.unshift({
-          id: `log-cert-${Date.now()}`,
-          date,
-          type: "Certificate",
+          id: `log-cert-${Date.now()}`, date, type: "Certificate",
           title: `Earned certificate: ${title}`,
           summary: `Completed and logged verified credential from ${issuer}.`,
-          tags: [String(fd.get("category") || "Certified").trim()],
-          link: verifyUrl,
+          tags: [String(fd.get("category") || "Certified").trim()], link: verifyUrl,
         });
       }
-
       saveDraft(next);
       e.currentTarget.reset();
       showToast("Certificate added to Paper Trail preview!");
       openStudio("publish");
     });
 
-    // Form: Project
     document.getElementById("form-studio-project").addEventListener("submit", (e) => {
       e.preventDefault();
       const fd = new FormData(e.currentTarget);
@@ -1003,76 +1113,46 @@
       const date = String(fd.get("date") || todayISO());
       const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || `proj-${Date.now()}`;
       const repoUrl = String(fd.get("repoUrl") || "").trim();
-
       next.projects.push({
-        id: slug,
-        index: String(next.projects.length + 1).padStart(2, "0"),
-        featured: false,
-        accent: "sky",
+        id: slug, index: String(next.projects.length + 1).padStart(2, "0"),
+        featured: false, accent: "sky",
         category: String(fd.get("category") || "AI & ML"),
-        eyebrow: `${String(fd.get("category") || "AI & ML").toUpperCase()} · NEW BUILD`,
-        title,
-        shortDesc: String(fd.get("shortDesc") || "").trim(),
-        date,
-        period: date.slice(0, 7),
+        eyebrow: `${String(fd.get("category") || "AI & ML").toUpperCase()} · NEW EXHIBIT`,
+        title, shortDesc: String(fd.get("shortDesc") || "").trim(),
+        date, period: date.slice(0, 7),
         status: String(fd.get("status") || "In Development").trim(),
         cover: String(fd.get("cover") || "").trim() || "assets/projects/cover-ml.jpg",
-        gallery: [],
-        repoUrl,
-        liveUrl: String(fd.get("liveUrl") || "").trim(),
-        stack: String(fd.get("stack") || "")
-          .split(",")
-          .map((t) => t.trim())
-          .filter(Boolean),
-        metrics: [],
-        problem: "",
-        decisions: [],
-        flow: [],
-        validation: "",
-        limitations: "",
+        gallery: [], repoUrl, liveUrl: String(fd.get("liveUrl") || "").trim(),
+        stack: String(fd.get("stack") || "").split(",").map((t) => t.trim()).filter(Boolean),
+        metrics: [], problem: "", decisions: [], flow: [], validation: "", limitations: "",
       });
-
       if (fd.get("alsoLog")) {
         next.dailyLogs.unshift({
-          id: `log-proj-${Date.now()}`,
-          date,
-          type: "Project Update",
+          id: `log-proj-${Date.now()}`, date, type: "Project Update",
           title: `Added project: ${title}`,
           summary: String(fd.get("shortDesc") || "").trim(),
-          tags: String(fd.get("stack") || "")
-            .split(",")
-            .map((t) => t.trim())
-            .filter(Boolean)
-            .slice(0, 3),
+          tags: String(fd.get("stack") || "").split(",").map((t) => t.trim()).filter(Boolean).slice(0, 3),
           link: repoUrl,
         });
       }
-
       saveDraft(next);
       e.currentTarget.reset();
-      showToast("Project added to portfolio preview!");
+      showToast("Exhibit added to 3D Gallery preview!");
       openStudio("publish");
     });
 
-    // Download & Copy JSON
     document.getElementById("btn-download-json").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = "portfolio.json";
-      a.click();
+      a.href = url; a.download = "portfolio.json"; a.click();
       URL.revokeObjectURL(url);
       showToast("Downloaded portfolio.json");
     });
 
     document.getElementById("btn-copy-json").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(JSON.stringify(data, null, 2) + "\n");
-        showToast("Copied full portfolio.json to clipboard");
-      } catch {
-        showToast("Copy blocked — use Download portfolio.json");
-      }
+      try { await navigator.clipboard.writeText(JSON.stringify(data, null, 2) + "\n"); showToast("Copied full portfolio.json"); }
+      catch { showToast("Copy blocked — use Download portfolio.json"); }
     });
 
     document.getElementById("btn-publish-github").addEventListener("click", publishToGitHub);
@@ -1084,7 +1164,6 @@
       document.getElementById("pub-status").textContent = "Local draft cleared.";
     });
 
-    // Pre-fill saved browser-only token if user opted in previously
     const savedTok = localStorage.getItem(TOKEN_KEY);
     if (savedTok) {
       document.getElementById("pub-token").value = savedTok;
@@ -1105,11 +1184,8 @@
 
     const draftRaw = localStorage.getItem(DRAFT_KEY);
     if (draftRaw) {
-      try {
-        data = JSON.parse(draftRaw);
-      } catch {
-        data = JSON.parse(JSON.stringify(baseData));
-      }
+      try { data = JSON.parse(draftRaw); }
+      catch { data = JSON.parse(JSON.stringify(baseData)); }
     } else {
       data = JSON.parse(JSON.stringify(baseData));
     }
@@ -1117,17 +1193,19 @@
     updateDraftBanner();
     renderAll();
     bindEvents();
+    setupSliderGestures();
     setupScrollSpy();
     setupTensor();
 
+    if (window.initAmbientAtmosphere) {
+      window.initAmbientAtmosphere(document.getElementById("ambient-canvas"), () => heroPaused);
+    }
     if (window.initHeroSynapse) {
       window.initHeroSynapse(document.getElementById("hero-synapse-canvas"), () => heroPaused);
     }
 
-    // Open project modal if URL already contains #project-<id>
     if (location.hash.startsWith("#project-")) {
-      const id = location.hash.replace("#project-", "");
-      openProjectModal(id);
+      openProjectModal(location.hash.replace("#project-", ""));
     }
   }
 
