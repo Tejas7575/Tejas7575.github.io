@@ -1,0 +1,515 @@
+{
+  "meta": {
+    "githubOwner": "Tejas7575",
+    "githubRepo": "Tejas7575.github.io",
+    "githubBranch": "main",
+    "dataPath": "data/portfolio.json",
+    "lastUpdated": "2026-12-20"
+  },
+  "profile": {
+    "name": "Tejas G",
+    "monogram": "TG",
+    "handle": "@Tejas7575",
+    "tagline": "ai & ml notebook.",
+    "status": "OPEN TO INTERNSHIPS & AI/ML COLLABORATION",
+    "heroNote": "AI & ML student notebook · 2026",
+    "greeting": "Hi, I'm Tejas G.",
+    "headline": ["I train", "curious", "models"],
+    "subtitle": "A Computer Science (AI & ML) student at MIT Thandavapura turning deep learning models, full-stack tools, and 3D network simulations into runnable software.",
+    "degree": "B.E. CSE (Artificial Intelligence & Machine Learning)",
+    "institution": "Maharaja Institute of Technology Thandavapura (VTU)",
+    "location": "Karnataka, India",
+    "email": "tejasguru53@gmail.com",
+    "github": "https://github.com/Tejas7575",
+    "linkedin": "https://www.linkedin.com/in/tejas-g-93a254272/",
+    "instagram": "https://instagram.com/tejaz.g",
+    "avatar": "https://avatars.githubusercontent.com/u/231424844?v=4",
+    "motto": "Keep learning. Keep building. Keep improving.",
+    "bio": "I enjoy turning ideas into working software—from multi-label audio neural networks and explainable failure detectors to full-stack web apps and interactive 3D simulations. Most of my work revolves around Python, AI/ML, and building visual demos that make complex systems easy to understand.",
+    "principles": [
+      {
+        "num": "01",
+        "title": "Ship runnable demos",
+        "text": "A model in a notebook is a starting point. I wrap experiments in interactive Streamlit dashboards, FastAPI services, or 3D browser scenes anyone can explore."
+      },
+      {
+        "num": "02",
+        "title": "Measure honestly",
+        "text": "Leak-free splits, unseen noise tests, class-imbalance recall, and explicit limitations matter more to me than chasing inflated single-number accuracy."
+      },
+      {
+        "num": "03",
+        "title": "Document daily progress",
+        "text": "This portfolio doubles as a living lab journal—tracking daily experiments, new certifications, and incremental project improvements in public."
+      }
+    ],
+    "skills": [
+      {
+        "group": "AI & Machine Learning",
+        "items": ["PyTorch", "TensorFlow", "ONNX Runtime", "scikit-learn", "SHAP (XAI)", "NumPy", "SciPy", "YAMNet / PANNs"]
+      },
+      {
+        "group": "Languages",
+        "items": ["Python", "TypeScript", "JavaScript", "Java", "C", "SQL"]
+      },
+      {
+        "group": "Web & 3D Visualization",
+        "items": ["FastAPI", "Next.js", "React", "Streamlit", "Three.js", "Chart.js", "WebSockets"]
+      },
+      {
+        "group": "Data & Tooling",
+        "items": ["PostgreSQL", "Docker", "Git", "Jupyter", "SimPy", "Scapy", "Ubuntu / WSL"]
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "sound-intelligence",
+      "index": "01",
+      "featured": true,
+      "accent": "sky",
+      "category": "AI & ML",
+      "eyebrow": "AUDIO DEEP LEARNING · LIVE APP",
+      "title": "Environmental Sound Intelligence",
+      "shortDesc": "51-class noise-robust multi-label sound event detector running YAMNet-SED via ONNX Runtime with calibrated unknown rejection and a 7-page Streamlit dashboard.",
+      "date": "2026-12-09",
+      "period": "Nov – Dec 2026",
+      "status": "Live Demo",
+      "cover": "assets/projects/cover-sound.jpg",
+      "gallery": [
+        { "src": "assets/projects/sound-perf.png", "caption": "Untouched Fold 5 benchmark comparing MobileNetV2-SED, YAMNet-SED, and PANNs CNN14." },
+        { "src": "assets/projects/sound-noise.png", "caption": "Synthetic white noise vs. unseen realistic MS-SNSD background noise robustness curves." }
+      ],
+      "repoUrl": "https://github.com/Tejas7575/Sound-Classification",
+      "liveUrl": "https://sound-classification-jtn7xja6zv8ow6ervgksk2.streamlit.app/",
+      "stack": ["Python", "ONNX Runtime", "YAMNet-SED", "MobileNetV2", "PANNs CNN14", "Streamlit", "NumPy / SciPy"],
+      "metrics": [
+        { "label": "Fold 5 Accuracy", "value": "84.31%" },
+        { "label": "Sound Classes", "value": "51" },
+        { "label": "ONNX CPU Latency", "value": "4.37 ms" },
+        { "label": "Unknown Rejection", "value": "77.08%" }
+      ],
+      "problem": "Most classroom audio classifiers assume clean, single-label 5-second clips and fail unpredictably on overlapping sounds, real-world background noise, longer recordings, or unfamiliar out-of-domain audio.",
+      "decisions": [
+        "Promoted a 16 kHz AudioSet-pretrained YAMNet-SED backbone with a pure NumPy/SciPy Log-Mel extractor so cloud inference runs cleanly in 13.35 MB ONNX with zero TensorFlow/PyTorch dependency.",
+        "Preserved a 3.76 MB MobileNetV2-SED edge fallback (22.05 kHz 3-channel Log-Mel + PCEN + Delta) selectable directly from the UI and API, alongside a 90.20% Fold 5 PANNs CNN14 offline accuracy benchmark.",
+        "Added overlapping 5-second sliding windows (up to 24 windows) for recordings longer than 5 s and calibrated an unknown-sound rejection threshold (0.660) on Fold 4 + unseen negatives to cut False Accept Rate from 60.42% to 22.92%."
+      ],
+      "flow": ["Audio Input (.wav/.mp3/.mpeg)", "Pure-NumPy 16 kHz Log-Mel Patches", "YAMNet-SED ONNX Inference", "Sliding Window & Threshold Calibration", "Streamlit Dashboard + Grad-CAM"],
+      "validation": "Strict leak-free protocol across ESC-50 + speaker-disjoint human_talking (4-fold CV on Folds 1–4, final evaluation on untouched Fold 5: 408 core clips + 48 unseen negatives + 12 unseen MS-SNSD noise backgrounds). human_talking achieved 1.000 F1 on Fold 5 unseen speakers.",
+      "limitations": "Synthetic stationary white noise at 0 dB drops YAMNet-SED accuracy to 41.18%, and lower-energy classes such as airplane (0.43 F1) and washing_machine (0.46 F1) remain harder to separate in heavy mixtures."
+    },
+    {
+      "id": "simpy-netsim-3d",
+      "index": "02",
+      "featured": true,
+      "accent": "mint",
+      "category": "3D Simulations",
+      "eyebrow": "COMPUTER NETWORKS · 3D WEBGL",
+      "title": "SimPy NetSim 3D",
+      "shortDesc": "Interactive 3D discrete-event packet scheduling simulator comparing FIFO, Strict Priority, and Weighted Fair Queueing (WFQ) across a live multi-router WAN bottleneck.",
+      "date": "2026-12-20",
+      "period": "Dec 2026",
+      "status": "On GitHub",
+      "cover": "assets/projects/cn2-fifo.png",
+      "gallery": [
+        { "src": "assets/projects/cn2-wfq.png", "caption": "Core router R3 in Weighted Fair Queueing mode with 3 parallel color-coded class lanes." },
+        { "src": "assets/projects/cn2-compare.png", "caption": "Built-in 3-Way Comparison Modal benchmarking waiting time, throughput share, and drops." }
+      ],
+      "repoUrl": "https://github.com/Tejas7575/CN2",
+      "liveUrl": "",
+      "stack": ["SimPy", "FastAPI", "WebSockets", "Three.js", "Chart.js", "Python", "pytest"],
+      "metrics": [
+        { "label": "Routers Modeled", "value": "4 (R1–R4)" },
+        { "label": "Schedulers", "value": "FIFO / PQ / WFQ" },
+        { "label": "Service Classes", "value": "3 QoS" },
+        { "label": "Viva Q&As", "value": "25" }
+      ],
+      "problem": "Packet scheduling formulas—especially Weighted Fair Queueing's GPS virtual clock—feel abstract in textbooks when students cannot see queue buildup, starvation, or tail drops happen dynamically.",
+      "decisions": [
+        "Built an authentic SimPy discrete-event core modeling 3 service classes (HIGH VoIP 400 B, MEDIUM Video 800 B, LOW Bulk 1400 B) and exact piecewise-linear virtual finish tags for WFQ.",
+        "Streamed live telemetry over FastAPI WebSockets into a Three.js scene with hot-swappable schedulers, moving fiber-link packets, animated queue racks, and burst injection.",
+        "Paired the visualizer with rolling Chart.js plots, automated pytest checks, CSV load-sweep benchmarks, a high-DPI topology diagram, Word report export, and 25 viva preparation Q&As."
+      ],
+      "flow": ["Poisson / Bursty Traffic Gen", "SimPy Virtual Clock V(t)", "RouterOutputPort (FIFO/PQ/WFQ)", "FastAPI WebSocket Telemetry", "Three.js + Chart.js HUD"],
+      "validation": "Verified unit, network, and API/WebSocket integration via pytest alongside automated Playwright UI captures and CSV benchmark exports across load sweeps.",
+      "limitations": "Runs locally via FastAPI/Uvicorn backend rather than a hosted server; designed for educational QoS exploration on a single 4-router bottleneck topology."
+    },
+    {
+      "id": "resume-ai",
+      "index": "03",
+      "featured": true,
+      "accent": "lavender",
+      "category": "Full-Stack",
+      "eyebrow": "FULL-STACK NLP · ANTI-HALLUCINATION",
+      "title": "ResumeAI",
+      "shortDesc": "Evidence-based resume analyzer and job matcher built with FastAPI and Next.js 15 that highlights skill gaps, computes transparent weighted scores, and exports ATS-friendly PDFs.",
+      "date": "2026-09-03",
+      "period": "Sep 2026",
+      "status": "On GitHub",
+      "cover": "assets/projects/cover-resume.jpg",
+      "gallery": [],
+      "repoUrl": "https://github.com/Tejas7575/AI-Resume",
+      "liveUrl": "",
+      "stack": ["Next.js 15", "TypeScript", "FastAPI", "PostgreSQL", "SQLAlchemy", "PyPDF", "ReportLab", "Docker"],
+      "metrics": [
+        { "label": "Score Weights", "value": "6 Factors" },
+        { "label": "Exports", "value": "PDF & TXT" },
+        { "label": "LLM Fallback", "value": "Local + Groq" },
+        { "label": "Stack", "value": "Dockerized" }
+      ],
+      "problem": "Many AI resume tools fabricate achievements or give opaque percentage scores that recruiters and applicants cannot verify against the actual uploaded PDF.",
+      "decisions": [
+        "Separated PDF parsing (PyPDF), Pydantic schema validation, deterministic scoring, and ReportLab PDF rewriting into modular FastAPI layers with OpenAPI docs at /docs.",
+        "Locked scoring to explicit weights (skills 35%, experience 20%, keywords 15%, projects 10%, education 10%, ATS 10%) with semantic alias matching so scores remain 100% reproducible without an external LLM key.",
+        "Added optional server-side Groq (Llama 3.3 70B) JSON-mode parsing that strictly falls back to local extraction while restricting the rewriter to rearrange only supplied factual evidence."
+      ],
+      "flow": ["PDF Resume Upload", "PyPDF / Optional Groq JSON Extract", "Pydantic Evidence Validation", "Deterministic Weighted Matcher", "ReportLab ATS PDF Export"],
+      "validation": "Includes pytest backend checks, Docker Compose orchestration (PostgreSQL 16 + FastAPI + Next.js), and a zero-upload Try Demo mode for immediate evaluation.",
+      "limitations": "Image-only scanned PDFs require OCR and are intentionally rejected rather than guessed; production deployment would add authentication and rate limiting."
+    },
+    {
+      "id": "predictive-maintenance",
+      "index": "04",
+      "featured": false,
+      "accent": "sand",
+      "category": "AI & ML",
+      "eyebrow": "EXPLAINABLE AI · VTU MINI-PROJECT",
+      "title": "Explainable Predictive Maintenance",
+      "shortDesc": "Collaborative VTU BE mini-project detecting rare industrial failures (3.39% event rate) on UCI AI4I 2020 with strict leakage prevention, class-weighted Random Forest, and SHAP explanations.",
+      "date": "2026-11-06",
+      "period": "Nov 2026",
+      "status": "Collaborative Build",
+      "cover": "assets/projects/cover-pm.jpg",
+      "gallery": [
+        { "src": "assets/projects/pm-pr.png", "caption": "Precision-Recall comparison highlighting rare-failure performance under 3.39% class imbalance." },
+        { "src": "assets/projects/pm-importance.png", "caption": "Global feature importance across the 6 permitted physical telemetry sensors." }
+      ],
+      "repoUrl": "",
+      "liveUrl": "",
+      "stack": ["Python", "scikit-learn", "SHAP", "Streamlit", "pandas", "matplotlib"],
+      "metrics": [
+        { "label": "RF Accuracy", "value": "98.07%" },
+        { "label": "ROC-AUC", "value": "0.972" },
+        { "label": "PR-AUC", "value": "0.788" },
+        { "label": "Failure F1", "value": "0.707" }
+      ],
+      "problem": "On rare-failure telemetry (~3.39% failures), an unweighted classifier hits 96.8% accuracy by predicting Normal almost everywhere—missing 86% of breakdowns—and offers zero physical explanation.",
+      "decisions": [
+        "Enforced strict anti-leakage rules: kept only 6 raw physical sensor features and explicitly dropped UDI, Product ID, and all post-failure diagnostic flags (TWF, HDF, PWF, OSF, RNF).",
+        "Encapsulated OneHotEncoder and StandardScaler inside scikit-learn Pipelines fit exclusively on the 70% training split, with thresholds tuned on the 15% validation split.",
+        "Compared 4 models across imbalanced metrics and paired predictions with SHAP attributions inside an interactive Streamlit dashboard so engineers see which sensors drive risk up or down."
+      ],
+      "flow": ["6 Clean Sensor Features", "Leak-Free sklearn Pipeline", "Class-Weighted RF / DT / LR", "Validation Threshold Tuning", "SHAP Risk Explanation UI"],
+      "validation": "Evaluated on a stratified held-out test set (1,500 cycles, 51 failures). Class-weighted Random Forest lifted failure F1 from 0.226 (unweighted LR baseline) to 0.707 and recall from 13.73% to 68.63% (ROC-AUC 0.972).",
+      "limitations": "UCI AI4I 2020 is synthetic and lacks vibration/acoustic sensor streams; predictions are relative statistical risk rankings, not calibrated physical maintenance warranties."
+    },
+    {
+      "id": "scapy-3d-lab",
+      "index": "05",
+      "featured": false,
+      "accent": "obsidian",
+      "category": "3D Simulations",
+      "eyebrow": "PACKET LAB · LOCAL BUILD",
+      "title": "Scapy 3D Network Lab",
+      "shortDesc": "Interactive 3D lab visualizing authentic Scapy Ether/ARP and IP/TCP frames—broadcast flooding, CAM table learning, TCP 3-way handshake, packet loss drops, and live hex/layer inspection.",
+      "date": "2026-12-20",
+      "period": "Dec 2026",
+      "status": "Local Build",
+      "cover": "assets/projects/cover-scapy.jpg",
+      "gallery": [
+        { "src": "assets/projects/scapy-topology.png", "caption": "Host A, Virtual L2 Switch SW1, and Host B topology diagram generated automatically by the lab." }
+      ],
+      "repoUrl": "",
+      "liveUrl": "",
+      "stack": ["Python", "Scapy", "FastAPI", "WebSockets", "Three.js", "pytest"],
+      "metrics": [
+        { "label": "Protocols", "value": "ARP + TCP" },
+        { "label": "Export", "value": ".pcap" },
+        { "label": "Inspector", "value": "Hex + Layers" },
+        { "label": "Controls", "value": "Step / Loss" }
+      ],
+      "problem": "Learning ARP resolution and RFC TCP state transitions from static slide arrows hides checksums, MAC rewriting, switch CAM learning, and mid-link drop recovery.",
+      "decisions": [
+        "Built genuine Scapy Ether/ARP and Ether/IP/TCP frames with valid checksums, MSS options, and Wireshark-compatible .pcap exports.",
+        "Added a 3D Host A / Switch SW1 / Host B WebGL lab with broadcast ripple rings, packet-loss toggles, speed slider (0.25x–3.0x), and step-by-step playback.",
+        "Embedded a Live Packet Inspector displaying protocol layers with beginner tooltips, runnable Scapy code, and wire hex dumps."
+      ],
+      "flow": ["Scapy Packet Builder", "L2 Switch CAM Engine", "RFC TCP State Machine", "Three.js Packet Animator", "Live Hex & .pcap Inspector"],
+      "validation": "Verified locally with automated pytest suite, terminal CLI demo, auto-generated sequence/overhead plots, and project documentation.",
+      "limitations": "Focused on an educational two-host, single-switch topology; runs as a local FastAPI application."
+    },
+    {
+      "id": "universe-3d-explainer",
+      "index": "06",
+      "featured": false,
+      "accent": "obsidian",
+      "category": "3D Simulations",
+      "eyebrow": "CREATIVE CODING · 60 FPS",
+      "title": "3D Universe Explainer",
+      "shortDesc": "Browser-based frame-coded 3D documentary journey across 8 cosmic chapters—from the Big Bang to galaxies—with synchronized narration, free orbit camera, and one-click .webm export.",
+      "date": "2026-12-16",
+      "period": "Dec 2026",
+      "status": "Local Build",
+      "cover": "assets/projects/cover-universe.jpg",
+      "gallery": [],
+      "repoUrl": "",
+      "liveUrl": "",
+      "stack": ["JavaScript", "HTML5 Canvas", "Web Audio API", "Python TTS", "MediaRecorder"],
+      "metrics": [
+        { "label": "Chapters", "value": "8 Epochs" },
+        { "label": "Target FPS", "value": "60 FPS" },
+        { "label": "Video Export", "value": ".webm" },
+        { "label": "Audio", "value": "TTS + Synth" }
+      ],
+      "problem": "Explaining cosmic scales and epochs purely through static images misses the visceral sense of transition, timing, and motion.",
+      "decisions": [
+        "Engineered a procedural 60 FPS timeline driven by a narration manifest so visual epochs, scale readouts, subtitles, and camera director tracks stay tightly synchronized.",
+        "Generated documentary voiceover locally using Python Windows TTS paired with ambient Web Audio synthesis.",
+        "Added a Free Orbit camera toggle and direct in-browser .webm video recorder for sharing explainer clips without external video editors."
+      ],
+      "flow": ["Narration Manifest (8 Chapters)", "Procedural 3D Frame Engine", "Director / Free Orbit Camera", "Web Audio Synth + TTS", "One-Click .webm Export"],
+      "validation": "Local interactive prototype tested in desktop Chromium with chapter jumping, frame scrubbing, and live timeline telemetry.",
+      "limitations": "Large procedural scenes are tuned for desktop GPUs; currently maintained as a local creative-coding build."
+    },
+    {
+      "id": "ml-projects",
+      "index": "07",
+      "featured": false,
+      "accent": "lavender",
+      "category": "Notebooks",
+      "eyebrow": "CORE ML & AGENTIC AI · COLAB",
+      "title": "ML-Projects Notebooks",
+      "shortDesc": "Hands-on Jupyter notebook collection covering supervised learning, clustering, neural networks, and an Agentic AI Research Analyst workflow built in Google Colab.",
+      "date": "2026-09-03",
+      "period": "Sep 2026",
+      "status": "MIT Licensed",
+      "cover": "assets/projects/cover-ml.jpg",
+      "gallery": [],
+      "repoUrl": "https://github.com/Tejas7575/ML-Projects",
+      "liveUrl": "",
+      "stack": ["Python", "Jupyter", "Google Colab", "scikit-learn", "Neural Networks", "Agentic AI"],
+      "metrics": [
+        { "label": "Notebooks", "value": "6" },
+        { "label": "License", "value": "MIT" },
+        { "label": "Workflows", "value": "ML + Agentic" },
+        { "label": "Environment", "value": "Colab" }
+      ],
+      "problem": "Building intuition for classical ML algorithms and modern agentic workflows requires implementing each model end-to-end from preprocessing to evaluation plots.",
+      "decisions": [
+        "Organized standalone Colab notebooks: Linear Regression (Boston Housing), Logistic Regression (Telco Churn), Decision Tree (Iris), K-Means Clustering, Neural Network Model, and Agentic AI Research Analyst.",
+        "Kept outputs inline inside each notebook under an MIT license so anyone can read or fork experiments directly on GitHub."
+      ],
+      "flow": ["Dataset Prep & EDA", "Feature Scaling / Split", "Model / Agent Execution", "Plots & Inline Metrics"],
+      "validation": "All 6 notebooks execute cleanly with saved outputs on GitHub (Tejas7575/ML-Projects).",
+      "limitations": "Exploratory learning notebooks rather than packaged production APIs; serves as the foundation for larger apps like Sound Intelligence and Predictive Maintenance."
+    },
+    {
+      "id": "ai-resume-screener",
+      "index": "08",
+      "featured": false,
+      "accent": "sand",
+      "category": "Full-Stack",
+      "eyebrow": "EARLY PROTOTYPE · GOOGLE AI STUDIO",
+      "title": "AI-Powered Resume Screener",
+      "shortDesc": "Early rapid prototype built in Google AI Studio to explore AI-assisted resume screening—the seed idea that evolved into the full-stack, anti-hallucination ResumeAI app.",
+      "date": "2026-02-26",
+      "period": "Feb 2026",
+      "status": "Prototype",
+      "cover": "assets/projects/cover-resume.jpg",
+      "gallery": [],
+      "repoUrl": "https://github.com/Tejas7575/Al-Powered-Resume-Screener",
+      "liveUrl": "",
+      "stack": ["Google AI Studio", "Prompt Design", "NLP Prototyping"],
+      "metrics": [
+        { "label": "Origin", "value": "AI Studio" },
+        { "label": "Evolution", "value": "→ ResumeAI" },
+        { "label": "Built", "value": "Feb 2026" },
+        { "label": "Status", "value": "Archived v0" }
+      ],
+      "problem": "Quickly validate whether structured AI feedback can surface resume-to-role gaps before investing in a full backend, database, and PDF generation stack.",
+      "decisions": [
+        "Prototyped the user flow inside Google AI Studio and captured mobile/desktop validation screenshots.",
+        "Documented limitations around non-deterministic scoring and hallucinated rewrites—directly inspiring the deterministic, Pydantic-validated ResumeAI v2 rewrite in September 2026."
+      ],
+      "flow": ["Google AI Studio Prompt", "Resume & Role Input", "Screening Feedback Output", "Key Lessons → ResumeAI"],
+      "validation": "Validated initial concept quickly in February 2026, archived on GitHub as the origin point of ResumeAI.",
+      "limitations": "External AI Studio prototype without local deterministic scoring, database history, or automated PDF export."
+    }
+  ],
+  "dailyLogs": [
+    {
+      "id": "log-2026-12-20-portfolio",
+      "date": "2026-12-20",
+      "type": "Project Update",
+      "title": "Launched live AI/ML portfolio & refreshed GitHub profile",
+      "summary": "Published a custom AI neural-brain banner on GitHub (Tejas7575), pushed SimPy NetSim 3D (CN2), and launched this living portfolio with a built-in Daily Log & Certificate Studio.",
+      "tags": ["Portfolio", "GitHub", "Three.js"],
+      "link": "https://github.com/Tejas7575"
+    },
+    {
+      "id": "log-2026-12-20-netsim",
+      "date": "2026-12-20",
+      "type": "Project Update",
+      "title": "Built SimPy NetSim 3D & Scapy 3D Network Lab",
+      "summary": "Completed authentic SimPy FIFO / Strict Priority / WFQ packet scheduling simulation with WebSockets + Three.js, plus an interactive Scapy ARP & TCP 3-way handshake packet lab.",
+      "tags": ["SimPy", "Scapy", "FastAPI"],
+      "link": "https://github.com/Tejas7575/CN2"
+    },
+    {
+      "id": "log-2026-12-16-universe",
+      "date": "2026-12-16",
+      "type": "Experiment",
+      "title": "Procedural 3D Universe Explainer with Web Audio narration",
+      "summary": "Coded an 8-chapter 60 FPS browser timeline synced with synthesized documentary voiceover and a MediaRecorder .webm export flow.",
+      "tags": ["Creative Coding", "Canvas", "Web Audio"],
+      "link": ""
+    },
+    {
+      "id": "log-2026-12-09-sound-mpeg",
+      "date": "2026-12-09",
+      "type": "Project Update",
+      "title": "Promoted 51-class YAMNet-SED model & added .mpeg uploads",
+      "summary": "Upgraded Environmental Sound Intelligence to 51 classes (ESC-50 + human_talking), calibrated unknown rejection (0.660 threshold), and deployed live on Streamlit Cloud.",
+      "tags": ["Audio AI", "ONNX", "Streamlit"],
+      "link": "https://sound-classification-jtn7xja6zv8ow6ervgksk2.streamlit.app/"
+    },
+    {
+      "id": "log-2026-12-04-sound-theme",
+      "date": "2026-12-04",
+      "type": "Learning",
+      "title": "Noise-robust SED benchmarking & leak-free CV splits",
+      "summary": "Evaluated Stage A vs Stage B realistic MS-SNSD noise augmentation across MobileNetV2-SED, YAMNet-SED, and PANNs CNN14 with untouched Fold 5 testing.",
+      "tags": ["Deep Learning", "Evaluation", "PyTorch"],
+      "link": "https://github.com/Tejas7575/Sound-Classification"
+    },
+    {
+      "id": "log-2026-11-06-pm",
+      "date": "2026-11-06",
+      "type": "Project Update",
+      "title": "Explainable Predictive Maintenance dashboard + SHAP",
+      "summary": "Wrapped our class-weighted Random Forest (0.972 ROC-AUC, 0.707 Failure F1) into a Streamlit dashboard explaining rare equipment failures with SHAP sensor attributions.",
+      "tags": ["XAI", "SHAP", "scikit-learn"],
+      "link": ""
+    },
+    {
+      "id": "log-2026-09-03-resume",
+      "date": "2026-09-03",
+      "type": "Project Update",
+      "title": "Shipped ResumeAI full-stack matcher & ML-Projects repo",
+      "summary": "Published Dockerized FastAPI + Next.js 15 ResumeAI with deterministic weighted scoring alongside 6 Colab ML & Agentic AI notebooks.",
+      "tags": ["FastAPI", "Next.js", "Agentic AI"],
+      "link": "https://github.com/Tejas7575/AI-Resume"
+    }
+  ],
+  "certificates": [],
+  "journey": [
+    {
+      "year": "2026",
+      "date": "Dec 2026",
+      "title": "Interactive 3D Systems & Living Portfolio",
+      "badge": "SHIPPED",
+      "summary": "Built SimPy NetSim 3D (CN2), Scapy 3D Network Lab, 3D Universe Explainer, refreshed the GitHub profile README with a custom AI neural banner, and launched this daily-updated portfolio.",
+      "projectId": "simpy-netsim-3d"
+    },
+    {
+      "year": "2026",
+      "date": "Nov – Dec 2026",
+      "title": "Environmental Sound Intelligence (Live)",
+      "badge": "DEPLOYED",
+      "summary": "Scaled an initial 16-class prototype into a 51-class noise-robust YAMNet-SED multi-label system deployed on Streamlit Cloud with ONNX CPU inference and calibrated unknown rejection.",
+      "projectId": "sound-intelligence"
+    },
+    {
+      "year": "2026",
+      "date": "Nov 2026",
+      "title": "Explainable Predictive Maintenance",
+      "badge": "VTU MINI-PROJECT",
+      "summary": "Collaborative mini-project tackling 3.39% rare failure detection with strict anti-leakage pipelines, class-weighted Random Forest, and SHAP explainability.",
+      "projectId": "predictive-maintenance"
+    },
+    {
+      "year": "2026",
+      "date": "Sep 2026",
+      "title": "ResumeAI & ML-Projects Notebooks",
+      "badge": "OPEN SOURCE",
+      "summary": "Shipped a full-stack anti-hallucination resume matcher (Next.js 15 + FastAPI + PostgreSQL) and published 6 Colab notebooks spanning classical ML, neural nets, and agentic AI.",
+      "projectId": "resume-ai"
+    },
+    {
+      "year": "2026",
+      "date": "Feb 2026",
+      "title": "First AI Resume Screener Prototype",
+      "badge": "PROTOTYPE",
+      "summary": "Explored AI-assisted resume screening in Google AI Studio, discovering the exact reliability gaps that later motivated ResumeAI's deterministic scoring design.",
+      "projectId": "ai-resume-screener"
+    },
+    {
+      "year": "2025",
+      "date": "Sep 2025",
+      "title": "Started Building in Public on GitHub",
+      "badge": "MILESTONE",
+      "summary": "Created @Tejas7575 on GitHub while studying Computer Science & Engineering (AI & ML) at MIT Thandavapura (VTU) and laying foundations in Python, DSA, DBMS, and OS.",
+      "projectId": ""
+    }
+  ],
+  "labPipelines": [
+    {
+      "id": "sound-sed",
+      "num": "01",
+      "shortLabel": "SOUND SED",
+      "title": "51-Class Audio Recognition Pipeline",
+      "subtitle": "YAMNet-SED ONNX · 4.37 ms latency · 84.31% Fold 5 accuracy",
+      "layers": [
+        { "name": "Audio Ingest", "detail": "16 kHz mono · >5s sliding windows", "color": "#38BDF8" },
+        { "name": "Log-Mel Patch", "detail": "Pure NumPy STFT · 10×96×64 bins", "color": "#60A5FA" },
+        { "name": "YAMNet Core", "detail": "AudioSet-pretrained frozen backbone", "color": "#818CF8" },
+        { "name": "Attention SED", "detail": "Temporal attention + max-pool head", "color": "#A78BFA" },
+        { "name": "Calibrated Gate", "detail": "thr=0.660 · 77.1% unknown rejection", "color": "#2DD4BF" }
+      ],
+      "stages": [
+        { "id": "ingest", "label": "01 Ingest", "summary": "Decodes .wav/.mp3/.mpeg audio, splits recordings longer than 5s into overlapping windows, and extracts 64-bin Log-Mel patches in pure NumPy." },
+        { "id": "reason", "label": "02 Reason", "summary": "Runs the quantized 13.35 MB YAMNet-SED ONNX graph with temporal attention pooling—with a 3.76 MB MobileNetV2-SED edge fallback on standby." },
+        { "id": "verify", "label": "03 Verify", "summary": "Applies per-class and negative-calibrated unknown thresholds (0.660) to surface confident events and flag unfamiliar audio safely." }
+      ]
+    },
+    {
+      "id": "xai-ml",
+      "num": "02",
+      "shortLabel": "XAI / SHAP",
+      "title": "Leak-Free Rare-Failure Pipeline",
+      "subtitle": "UCI AI4I 2020 · 3.39% failures · 0.972 ROC-AUC",
+      "layers": [
+        { "name": "6 Sensors", "detail": "Type, Temp, RPM, Torque, Tool wear", "color": "#F59E0B" },
+        { "name": "Clean Split", "detail": "Drops IDs & post-failure flags", "color": "#38BDF8" },
+        { "name": "sklearn Pipe", "detail": "OneHot + StandardScaler (train only)", "color": "#6366F1" },
+        { "name": "Weighted RF", "detail": "100 trees · class_weight=balanced", "color": "#818CF8" },
+        { "name": "SHAP Explain", "detail": "Per-sensor +/− risk attributions", "color": "#2DD4BF" }
+      ],
+      "stages": [
+        { "id": "ingest", "label": "01 Ingest", "summary": "Accepts only 6 pre-failure physical telemetry sensors; strictly strips UDI, Product ID, and diagnostic flags to prevent target leakage." },
+        { "id": "reason", "label": "02 Reason", "summary": "Encodes & scales strictly inside the training pipeline and scores failure risk with a cost-sensitive Random Forest tuned on the validation split." },
+        { "id": "verify", "label": "03 Verify", "summary": "Computes SHAP attributions per prediction so operators can inspect exact physical drivers alongside PR-AUC and recall trade-offs." }
+      ]
+    },
+    {
+      "id": "packet-qos",
+      "num": "03",
+      "shortLabel": "PACKET QOS",
+      "title": "SimPy Virtual-Clock Scheduling",
+      "subtitle": "FIFO vs. Strict Priority vs. WFQ · Live WebGL Telemetry",
+      "layers": [
+        { "name": "Traffic Gen", "detail": "HIGH / MED / LOW Poisson & bursty", "color": "#FB923C" },
+        { "name": "Virtual Clock", "detail": "Piecewise-linear GPS time V(t)", "color": "#F59E0B" },
+        { "name": "Queue Policy", "detail": "Hot-swap FIFO, Priority, or WFQ", "color": "#38BDF8" },
+        { "name": "WS Stream", "detail": "FastAPI live snapshots & drop events", "color": "#818CF8" },
+        { "name": "3D Telemetry", "detail": "Three.js queue racks + Chart.js", "color": "#2DD4BF" }
+      ],
+      "stages": [
+        { "id": "ingest", "label": "01 Ingest", "summary": "Synthesizes VoIP (400 B), Video (800 B), and Bulk (1400 B) packet streams across a 4-router WAN topology with optional burst spikes." },
+        { "id": "reason", "label": "02 Reason", "summary": "SimPy schedules router egress ports using FIFO, Strict Priority, or exact WFQ finish tags—hot-swappable without dropping queued packets." },
+        { "id": "verify", "label": "03 Verify", "summary": "Broadcasts live waiting times, queue depths, and tail drops over WebSockets to Three.js animations and rolling comparison charts." }
+      ]
+    }
+  ]
+}

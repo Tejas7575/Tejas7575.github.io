@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tejas G — AI &amp; Machine Learning Portfolio</title>
+  <meta name="description" content="Living AI &amp; Machine Learning student portfolio of Tejas G (MIT Thandavapura, VTU) — projects, interactive 3D ML lab, daily build log, and certificates." />
+  <meta property="og:title" content="Tejas G — AI &amp; ML Student Portfolio" />
+  <meta property="og:description" content="Deep learning models, full-stack apps, interactive 3D simulations, daily learning logs, and certifications." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#F4F2EC" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111622'/%3E%3Ccircle cx='49' cy='15' r='6' fill='%232DD4BF'/%3E%3Ctext x='30' y='41' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='800' font-size='26' fill='%23FCFBF7'%3ETG%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Scroll progress bar -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Sticky Editorial Header -->
+  <header class="site-header" id="site-header">
+    <a href="#top" class="brand" aria-label="Tejas G Home">
+      <span class="brand-badge">TG<span class="brand-dot"></span></span>
+      <span class="brand-copy">
+        <strong id="brand-name">Tejas G</strong>
+        <small id="brand-tagline">ai &amp; ml notebook.</small>
+      </span>
+    </a>
+
+    <nav class="pill-nav" id="pill-nav" aria-label="Primary navigation">
+      <span class="nav-glider" id="nav-glider" aria-hidden="true"></span>
+      <a href="#top" class="nav-link is-active" data-section="top">Home</a>
+      <a href="#work" class="nav-link" data-section="work">Work</a>
+      <a href="#lab" class="nav-link" data-section="lab">Lab</a>
+      <a href="#daily" class="nav-link" data-section="daily">Daily</a>
+      <a href="#certs" class="nav-link" data-section="certs">Certs</a>
+      <a href="#about" class="nav-link" data-section="about">About</a>
+    </nav>
+
+    <div class="header-actions">
+      <button type="button" class="btn-update-mini" id="btn-open-studio-header" title="Add daily log, certificate, or project">
+        <span>+ Update</span>
+      </button>
+      <a href="#contact" class="btn-hello">
+        <span>Say hello</span>
+        <span class="hello-orb" aria-hidden="true">✦</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= HERO ================= -->
+    <section class="hero" id="top">
+      <div class="hero-dot-bg" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-topbar">
+          <div class="status-pill">
+            <span class="pulse-dot"></span>
+            <span id="hero-status">OPEN TO INTERNSHIPS &amp; AI/ML COLLABORATION</span>
+          </div>
+          <div class="hero-meta-right">
+            <span class="serif-italic" id="hero-note">AI &amp; ML student notebook · 2026</span>
+            <span class="mono-micro"><span class="dot-coral"></span> NEURAL STUDY / 01</span>
+          </div>
+        </div>
+
+        <div class="hero-grid">
+          <div class="hero-left">
+            <div class="sticker-pill" id="hero-greeting">
+              <span class="sticker-star" aria-hidden="true">✦</span>
+              <span>Hi, I'm Tejas G.</span>
+            </div>
+
+            <h1 class="hero-title" id="hero-title">
+              <span>I train</span>
+              <span>curious</span>
+              <span class="hero-underline-wrap">
+                models<span class="accent-period">.</span>
+                <svg class="hand-underline" viewBox="0 0 280 20" fill="none" aria-hidden="true">
+                  <path d="M4 13C66 5 174 3 276 11" stroke="#F97316" stroke-width="5.5" stroke-linecap="round"/>
+                  <path d="M18 17C96 11 190 9 258 15" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+                </svg>
+              </span>
+            </h1>
+
+            <p class="hero-subtitle" id="hero-subtitle">
+              A Computer Science (AI &amp; ML) student at MIT Thandavapura turning deep learning models, full-stack tools, and 3D network simulations into runnable software.
+            </p>
+
+            <div class="hero-ctas">
+              <a href="#work" class="btn-pill btn-dark">
+                <span>Explore my work</span>
+                <span aria-hidden="true">↘</span>
+              </a>
+              <a href="https://github.com/Tejas7575" target="_blank" rel="noopener noreferrer" class="btn-pill btn-outline" id="hero-github-link">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+                <span>GitHub</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-right">
+            <!-- Mode 1: Sculptural AI Core + Interactive Neural Overlay -->
+            <div class="hero-stage is-active" id="stage-core">
+              <div class="hero-art-wrap">
+                <img src="assets/hero-core.jpg" alt="Sculptural glass AI neural core" class="hero-core-img" id="hero-core-img" />
+                <canvas id="hero-synapse-canvas" class="hero-synapse-canvas" aria-hidden="true"></canvas>
+              </div>
+              <div class="float-chip chip-a">AUDIO SED · 84.3%</div>
+              <div class="float-chip chip-b">EXPLAINABLE AI</div>
+              <div class="float-chip chip-c">3D SIMULATIONS</div>
+            </div>
+
+            <!-- Mode 2: Interactive Tensor Bot Mascot -->
+            <div class="hero-stage" id="stage-tensor" aria-live="polite">
+              <div class="tensor-wrap" id="tensor-wrap" role="button" tabindex="0" aria-label="Poke Tensor AI mascot">
+                <svg class="tensor-orbit" viewBox="0 0 360 360" fill="none" aria-hidden="true">
+                  <ellipse cx="180" cy="180" rx="154" ry="88" stroke="#2563EB" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="6 8" transform="rotate(-18 180 180)"/>
+                  <ellipse cx="180" cy="180" rx="136" ry="70" stroke="#14B8A6" stroke-opacity="0.28" stroke-width="1.5" transform="rotate(24 180 180)"/>
+                </svg>
+
+                <svg class="tensor-svg" id="tensor-svg" viewBox="0 0 260 270" fill="none">
+                  <!-- Antenna -->
+                  <line x1="130" y1="54" x2="130" y2="28" stroke="#111622" stroke-width="6" stroke-linecap="round"/>
+                  <circle cx="130" cy="22" r="10" fill="#2DD4BF" stroke="#111622" stroke-width="4" class="tensor-pulse"/>
+                  <!-- Side arms -->
+                  <g class="tensor-arm-left">
+                    <path d="M52 146C28 140 20 120 26 98" stroke="#111622" stroke-width="10" stroke-linecap="round"/>
+                    <circle cx="28" cy="92" r="9" fill="#F59E0B" stroke="#111622" stroke-width="3.5"/>
+                  </g>
+                  <g class="tensor-arm-right">
+                    <path d="M208 146C232 140 240 120 234 98" stroke="#111622" stroke-width="10" stroke-linecap="round"/>
+                    <circle cx="232" cy="92" r="9" fill="#38BDF8" stroke="#111622" stroke-width="3.5"/>
+                  </g>
+                  <!-- Legs -->
+                  <rect x="86" y="218" width="26" height="28" rx="10" fill="#111622"/>
+                  <rect x="148" y="218" width="26" height="28" rx="10" fill="#111622"/>
+                  <!-- Body chassis -->
+                  <rect x="50" y="54" width="160" height="170" rx="34" fill="#6366F1" stroke="#111622" stroke-width="5"/>
+                  <rect x="58" y="62" width="144" height="154" rx="28" fill="#818CF8"/>
+                  <!-- Screen bezel -->
+                  <rect x="70" y="78" width="120" height="84" rx="20" fill="#0B101C" stroke="#111622" stroke-width="4"/>
+                  <!-- Eyes (track pointer via JS) -->
+                  <g id="tensor-eyes">
+                    <ellipse cx="106" cy="116" rx="11" ry="13" fill="#2DD4BF"/>
+                    <ellipse cx="154" cy="116" rx="11" ry="13" fill="#2DD4BF"/>
+                    <circle cx="110" cy="112" r="3.5" fill="#FCFBF7"/>
+                    <circle cx="158" cy="112" r="3.5" fill="#FCFBF7"/>
+                  </g>
+                  <!-- Happy smile -->
+                  <path d="M115 140Q130 150 145 140" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" fill="none"/>
+                  <!-- Chest live loss curve badge -->
+                  <rect x="80" y="176" width="100" height="28" rx="10" fill="#0B101C"/>
+                  <path d="M90 196C106 196 112 183 128 188C144 193 152 182 170 183" stroke="#2DD4BF" stroke-width="2.5" stroke-linecap="round" fill="none" class="tensor-wave"/>
+                </svg>
+
+                <div class="tensor-bubble" id="tensor-bubble">Epoch ready! Poke me ✦</div>
+                <div class="tensor-stamp">BUILT TO<br/>LEARN · VTU</div>
+                <div class="float-chip chip-t1">PYTORCH</div>
+                <div class="float-chip chip-t2">SHAP XAI</div>
+                <div class="float-chip chip-t3">ONNX EDGE</div>
+              </div>
+            </div>
+
+            <div class="hero-controls">
+              <button type="button" class="mode-pause" id="btn-hero-pause" aria-label="Pause hero animation" title="Pause / Resume motion">
+                <span id="pause-icon">❚❚</span>
+              </button>
+              <div class="mode-toggle" role="tablist" aria-label="Hero showcase mode">
+                <button type="button" class="mode-btn is-active" data-mode="core" role="tab" aria-selected="true">Neural Core</button>
+                <button type="button" class="mode-btn" data-mode="tensor" role="tab" aria-selected="false">Tensor</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-bottom">
+          <a href="#work" class="scroll-cue">
+            <span>Keep exploring</span>
+            <span class="cue-circle" aria-hidden="true">↓</span>
+          </a>
+          <div class="hero-mini-stats" id="hero-mini-stats">
+            <span><strong id="stat-projects">8</strong> projects</span>
+            <span>·</span>
+            <span><strong id="stat-logs">7</strong> daily logs</span>
+            <span>·</span>
+            <span><strong id="stat-certs">0</strong> certs</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MARQUEE TICKER ================= -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>DEEP LEARNING</span><i>✦</i>
+        <span>AUDIO AI · YAMNET</span><i>✦</i>
+        <span>EXPLAINABLE ML · SHAP</span><i>✦</i>
+        <span>ONNX RUNTIME</span><i>✦</i>
+        <span>SIMPY 3D NETWORKS</span><i>✦</i>
+        <span>FASTAPI &amp; NEXT.JS</span><i>✦</i>
+        <span>STREAMLIT APPS</span><i>✦</i>
+        <span>COMPUTER NETWORKS</span><i>✦</i>
+        <span>DEEP LEARNING</span><i>✦</i>
+        <span>AUDIO AI · YAMNET</span><i>✦</i>
+        <span>EXPLAINABLE ML · SHAP</span><i>✦</i>
+        <span>ONNX RUNTIME</span><i>✦</i>
+        <span>SIMPY 3D NETWORKS</span><i>✦</i>
+        <span>FASTAPI &amp; NEXT.JS</span><i>✦</i>
+        <span>STREAMLIT APPS</span><i>✦</i>
+        <span>COMPUTER NETWORKS</span><i>✦</i>
+      </div>
+    </div>
+
+    <!-- ================= SELECTED WORK ================= -->
+    <section class="section section-paper" id="work">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow"><span class="dot-cobalt"></span> SELECTED WORK</span>
+            <h2 class="section-title">Things I've <span class="serif-accent">built.</span></h2>
+          </div>
+          <p class="section-lead">Every project focuses on real behavior—measured evaluation splits, interactive visualizers, or full-stack guardrails.</p>
+        </div>
+
+        <!-- 3 Flagship Horizontal Split Cards -->
+        <div class="featured-stack" id="featured-projects"></div>
+
+        <!-- Secondary Grid + Filter Bar -->
+        <div class="sub-head">
+          <div>
+            <span class="eyebrow"><span class="dot-teal"></span> MORE BUILDS &amp; NOTEBOOKS</span>
+            <h3 class="sub-title">Systems in the wild.</h3>
+          </div>
+          <div class="filter-pills" id="project-filters" role="tablist" aria-label="Filter projects">
+            <button type="button" class="filter-pill is-active" data-filter="All">All</button>
+            <button type="button" class="filter-pill" data-filter="AI & ML">AI &amp; ML</button>
+            <button type="button" class="filter-pill" data-filter="Full-Stack">Full-Stack</button>
+            <button type="button" class="filter-pill" data-filter="3D Simulations">3D Sims</button>
+            <button type="button" class="filter-pill" data-filter="Notebooks">Notebooks</button>
+          </div>
+        </div>
+
+        <div class="more-grid" id="more-projects"></div>
+      </div>
+    </section>
+
+    <!-- ================= INTERACTIVE 3D ML LAB ================= -->
+    <section class="section section-obsidian" id="lab">
+      <div class="lab-grid-bg" aria-hidden="true"></div>
+      <div class="container lab-container">
+        <div class="section-head section-head-dark">
+          <div>
+            <span class="eyebrow eyebrow-dark"><span class="dot-teal"></span> INTERACTIVE AI OBSERVATORY</span>
+            <h2 class="section-title section-title-dark">From tensors to <span class="serif-accent-teal">systems.</span></h2>
+          </div>
+          <p class="section-lead section-lead-dark">Inspect the actual architecture behind three of my projects. Drag to orbit in 3D, explode the layers, or trace a guided signal walkthrough.</p>
+        </div>
+
+        <div class="lab-tabs" id="lab-tabs" role="tablist" aria-label="Select ML architecture model"></div>
+
+        <div class="lab-grid">
+          <div class="lab-viewport-card">
+            <div class="lab-hud-top">
+              <div class="lab-hud-badges">
+                <span class="hud-chip" id="lab-model-badge">01 / SOUND SED</span>
+                <span class="hud-chip hud-chip-muted">3D PROJECTION · DRAG TO ORBIT</span>
+              </div>
+              <span class="hud-chip hud-chip-mono" id="lab-orbit-readout">ORBIT 032°</span>
+            </div>
+
+            <canvas id="lab-canvas" class="lab-canvas" width="900" height="520" aria-label="Interactive 3D AI pipeline visualization"></canvas>
+
+            <div class="lab-caption">
+              <strong id="lab-title">51-Class Audio Recognition Pipeline</strong>
+              <span id="lab-subtitle">YAMNet-SED ONNX · 4.37 ms latency · 84.31% Fold 5 accuracy</span>
+            </div>
+
+            <div class="lab-controls-bar">
+              <button type="button" class="lab-btn is-on" id="btn-lab-explode">Explode layers</button>
+              <button type="button" class="lab-btn is-on" id="btn-lab-flow">Data flow</button>
+              <button type="button" class="lab-btn" id="btn-lab-reset">Reset view</button>
+              <label class="lab-zoom">
+                <span>ZOOM</span>
+                <input type="range" id="lab-zoom" min="70" max="140" value="100" />
+                <span id="lab-zoom-val">100%</span>
+              </label>
+            </div>
+          </div>
+
+          <aside class="lab-inspector">
+            <span class="eyebrow eyebrow-dark"><span class="dot-amber"></span> SYSTEM INSPECTION</span>
+            <h3 class="inspector-title">Follow the signal.</h3>
+            <p class="inspector-copy" id="inspector-copy">Click any pipeline stage below—or run the guided tour—to see how data moves from raw input to verified output.</p>
+
+            <div class="stage-list" id="lab-stages"></div>
+
+            <button type="button" class="btn-tour" id="btn-lab-tour">
+              <span id="tour-btn-label">Run guided tour</span>
+              <span aria-hidden="true">→</span>
+            </button>
+
+            <div class="layer-legend" id="lab-layer-legend"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DAILY BUILD LOG (DAILY UPDATES!) ================= -->
+    <section class="section section-paper" id="daily">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow"><span class="dot-amber"></span> LIVING JOURNAL · UPDATED DAILY</span>
+            <h2 class="section-title">Daily <span class="serif-accent-amber">build log.</span></h2>
+          </div>
+          <div class="daily-head-actions">
+            <p class="section-lead">Experiments, study notes, certificates, and project updates—logged straight into <code>data/portfolio.json</code>.</p>
+            <button type="button" class="btn-pill btn-dark" id="btn-open-studio-daily">
+              <span>+ Log today's update</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Draft Notice Banner (shown only when local draft differs from repo JSON) -->
+        <div class="draft-banner" id="draft-banner" hidden>
+          <span><strong>Unsaved local preview active</strong> — your new entry is live in this browser. Export or publish it to GitHub so everyone sees it.</span>
+          <div class="draft-banner-actions">
+            <button type="button" class="mini-btn" id="btn-draft-publish">Publish / Export</button>
+            <button type="button" class="mini-btn mini-btn-ghost" id="btn-draft-discard">Discard draft</button>
+          </div>
+        </div>
+
+        <!-- Stats + Contribution Heatmap -->
+        <div class="streak-card">
+          <div class="streak-metrics">
+            <div class="streak-stat">
+              <span class="streak-val" id="streak-projects">8</span>
+              <span class="streak-lbl">Projects</span>
+            </div>
+            <div class="streak-stat">
+              <span class="streak-val" id="streak-entries">7</span>
+              <span class="streak-lbl">Log Entries</span>
+            </div>
+            <div class="streak-stat">
+              <span class="streak-val" id="streak-certs">0</span>
+              <span class="streak-lbl">Certificates</span>
+            </div>
+            <div class="streak-stat">
+              <span class="streak-val" id="streak-days">6</span>
+              <span class="streak-lbl">Active Days</span>
+            </div>
+          </div>
+          <div class="heatmap-wrap">
+            <div class="heatmap-head">
+              <span class="mono-micro">ACTIVITY HEATMAP · LAST 16 WEEKS</span>
+              <span class="heatmap-legend">Less <i class="hm-0"></i><i class="hm-1"></i><i class="hm-2"></i><i class="hm-3"></i> More</span>
+            </div>
+            <div class="heatmap-grid" id="heatmap-grid" aria-label="Activity heatmap"></div>
+          </div>
+        </div>
+
+        <!-- Daily log filter pills + Feed -->
+        <div class="daily-filters" id="daily-filters" role="tablist" aria-label="Filter daily updates">
+          <button type="button" class="filter-pill is-active" data-log-filter="All">All</button>
+          <button type="button" class="filter-pill" data-log-filter="Project Update">Project Updates</button>
+          <button type="button" class="filter-pill" data-log-filter="Certificate">Certificates</button>
+          <button type="button" class="filter-pill" data-log-filter="Learning">Learning</button>
+          <button type="button" class="filter-pill" data-log-filter="Experiment">Experiments</button>
+        </div>
+
+        <div class="daily-feed" id="daily-feed"></div>
+      </div>
+    </section>
+
+    <!-- ================= COMPLETE PROJECT INDEX ================= -->
+    <section class="section section-paper section-tight-top" id="index">
+      <div class="container">
+        <div class="index-head">
+          <div>
+            <span class="eyebrow"><span class="dot-cobalt"></span> COMPLETE ARCHIVE</span>
+            <h2 class="sub-title">Project index.</h2>
+          </div>
+          <input type="search" id="index-search" class="index-search" placeholder="Search projects or tech (e.g. SHAP, ONNX)..." aria-label="Search projects" />
+        </div>
+        <div class="index-list" id="index-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= JOURNEY & CERTIFICATES ================= -->
+    <section class="section section-obsidian" id="journey">
+      <div class="container">
+        <div class="journey-layout">
+          <div class="journey-sticky">
+            <span class="eyebrow eyebrow-dark"><span class="dot-amber"></span> FIELD NOTES · 2025 — 2026</span>
+            <h2 class="section-title section-title-dark">The learning <span class="serif-accent-amber">curve.</span></h2>
+
+            <div class="journal-card">
+              <span class="mono-micro journal-kicker">LAB JOURNAL</span>
+              <strong class="journal-year" id="journal-year-display">2026.</strong>
+              <p>"Every model, bug, and late-night build compounds into real engineering instinct."</p>
+            </div>
+
+            <div class="year-pills" id="journey-years" role="tablist" aria-label="Filter timeline by year">
+              <button type="button" class="year-pill is-active" data-year="All">All</button>
+              <button type="button" class="year-pill" data-year="2026">2026</button>
+              <button type="button" class="year-pill" data-year="2025">2025</button>
+            </div>
+          </div>
+
+          <div class="timeline" id="journey-timeline"></div>
+        </div>
+
+        <!-- Certificates Sub-section -->
+        <div class="certs-section" id="certs">
+          <div class="certs-head">
+            <div>
+              <span class="eyebrow eyebrow-dark"><span class="dot-teal"></span> PROOF, NOT JUST CLAIMS</span>
+              <h2 class="section-title section-title-dark">Paper <span class="serif-accent-teal">trail.</span></h2>
+            </div>
+            <div class="certs-meta">
+              <div class="cert-counter">
+                <strong id="cert-count-big">00</strong>
+                <span>DOCUMENTED<br/>CERTIFICATES</span>
+              </div>
+              <button type="button" class="btn-pill btn-light" id="btn-add-cert">+ Add certificate</button>
+            </div>
+          </div>
+
+          <div class="certs-grid" id="certs-grid"></div>
+          <p class="certs-footnote">Only verified, real certificates belong here. Add yours anytime via <strong>+ Add certificate</strong> or <code>data/portfolio.json</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ABOUT ================= -->
+    <section class="section section-paper" id="about">
+      <div class="container">
+        <div class="about-grid">
+          <div class="about-collage">
+            <div class="lined-note">
+              <span class="note-pin" aria-hidden="true"></span>
+              <small class="mono-micro">A NOTE TO MYSELF</small>
+              <p class="serif-italic note-quote" id="about-motto">"Keep learning. Keep building. Keep improving."</p>
+            </div>
+            <div class="collage-block">
+              <span>B.E. CSE</span>
+              <strong>AI &amp; ML</strong>
+              <small>VTU · 2024–2028</small>
+            </div>
+            <div class="collage-stamp">
+              <span>MIT</span>
+              <span>THANDAVAPURA</span>
+              <span>✦ AI LAB ✦</span>
+            </div>
+          </div>
+
+          <div class="about-copy">
+            <span class="eyebrow"><span class="dot-cobalt"></span> THE PERSON BEHIND THE CODE</span>
+            <h2 class="section-title">Curious by <span class="serif-accent">default.</span></h2>
+            <p class="about-bio" id="about-bio"></p>
+
+            <div class="principles" id="about-principles"></div>
+
+            <div class="skills-wrap" id="about-skills"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= CONTACT / FOOTER ================= -->
+  <footer class="site-footer" id="contact">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-left">
+          <span class="sticker-pill sticker-mint">✦ LET'S TALK</span>
+          <h2 class="footer-title">Make something <span class="serif-accent-amber">smart.</span></h2>
+          <p class="footer-sub">Open to AI/ML internships, research collaborations, hackathons, and interesting engineering builds.</p>
+
+          <div class="footer-email-row">
+            <a href="mailto:tejasguru53@gmail.com" class="footer-email" id="footer-email">tejasguru53@gmail.com</a>
+            <button type="button" class="copy-btn" id="btn-copy-email">Copy email</button>
+          </div>
+
+          <div class="footer-socials" id="footer-socials"></div>
+        </div>
+
+        <div class="footer-right">
+          <div class="id-card">
+            <div class="id-card-top">
+              <span class="mono-micro">TEJAS G · INDIA</span>
+              <span class="pulse-dot"></span>
+            </div>
+            <img src="https://avatars.githubusercontent.com/u/231424844?v=4" alt="Tejas G avatar" class="id-avatar" id="footer-avatar" loading="lazy" />
+            <div class="id-card-meta">
+              <strong>B.E. CSE (AI &amp; ML)</strong>
+              <span>MIT Thandavapura · VTU</span>
+            </div>
+            <span class="id-badge">OPEN TO COLLABORATION ✦</span>
+          </div>
+
+          <div class="qr-card">
+            <div class="qr-cube-stage" id="qr-cube-stage">
+              <div class="qr-cube" id="qr-cube">
+                <div class="qr-face qr-front">
+                  <img src="assets/qr-github.svg" alt="QR code linking to github.com/Tejas7575" width="132" height="132" />
+                </div>
+                <div class="qr-face qr-side"></div>
+                <div class="qr-face qr-top"></div>
+              </div>
+            </div>
+            <span class="mono-micro qr-label">GITHUB.COM/TEJAS7575</span>
+            <button type="button" class="qr-toggle" id="btn-qr-flat">Scan flat</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="footer-year">2026</span> Tejas G · Built as a living AI &amp; ML portfolio.</span>
+        <div class="footer-bottom-links">
+          <button type="button" class="link-plain" id="btn-open-studio-footer">+ Update Portfolio</button>
+          <a href="#top" class="back-top">BACK TO TOP ↑</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= CASE STUDY MODAL ================= -->
+  <div class="modal-backdrop" id="project-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-project-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-head-info">
+          <span class="mono-micro" id="modal-project-eyebrow">CASE STUDY</span>
+          <h3 id="modal-project-title">Project Title</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="project-modal" aria-label="Close modal">Close ×</button>
+      </div>
+      <div class="modal-body" id="modal-project-body"></div>
+    </div>
+  </div>
+
+  <!-- ================= CERTIFICATE LIGHTBOX MODAL ================= -->
+  <div class="modal-backdrop" id="cert-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-cert-title">
+    <div class="modal-panel modal-panel-sm">
+      <div class="modal-header">
+        <div class="modal-head-info">
+          <span class="mono-micro" id="modal-cert-meta">CERTIFICATE</span>
+          <h3 id="modal-cert-title">Certificate</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="cert-modal" aria-label="Close modal">Close ×</button>
+      </div>
+      <div class="modal-body" id="modal-cert-body"></div>
+    </div>
+  </div>
+
+  <!-- ================= OWNER DAILY UPDATE & CERT STUDIO ================= -->
+  <div class="modal-backdrop" id="studio-modal" hidden role="dialog" aria-modal="true" aria-labelledby="studio-title">
+    <div class="modal-panel modal-panel-lg">
+      <div class="modal-header">
+        <div class="modal-head-info">
+          <span class="mono-micro">LIVING PORTFOLIO STUDIO</span>
+          <h3 id="studio-title">Update daily logs, certificates &amp; projects</h3>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="studio-modal" aria-label="Close studio">Close ×</button>
+      </div>
+      <div class="modal-body">
+        <p class="studio-intro">
+          Add an entry to preview it live right now. Then either <strong>download/copy <code>data/portfolio.json</code></strong>, edit on GitHub, or publish directly using your own browser-only GitHub token.
+        </p>
+
+        <div class="studio-tabs" role="tablist">
+          <button type="button" class="studio-tab is-active" data-studio-tab="log">Daily Log</button>
+          <button type="button" class="studio-tab" data-studio-tab="cert">Certificate</button>
+          <button type="button" class="studio-tab" data-studio-tab="project">Project</button>
+          <button type="button" class="studio-tab" data-studio-tab="publish">Publish Live</button>
+        </div>
+
+        <!-- Daily Log Form -->
+        <form id="form-studio-log" class="studio-form is-active">
+          <div class="form-row">
+            <label>Date <input type="date" name="date" required /></label>
+            <label>Category
+              <select name="type">
+                <option value="Learning">Learning</option>
+                <option value="Project Update">Project Update</option>
+                <option value="Certificate">Certificate</option>
+                <option value="Experiment">Experiment</option>
+                <option value="Reading">Reading</option>
+              </select>
+            </label>
+          </div>
+          <label>Headline <input type="text" name="title" placeholder="e.g. Completed PyTorch Lightning tutorial & trained ResNet baseline" required /></label>
+          <label>Summary <textarea name="summary" rows="3" placeholder="What you built, learned, measured, or solved today..." required></textarea></label>
+          <div class="form-row">
+            <label>Tags (comma-separated) <input type="text" name="tags" placeholder="PyTorch, CNN, Study" /></label>
+            <label>Proof Link (optional) <input type="url" name="link" placeholder="https://github.com/..." /></label>
+          </div>
+          <button type="submit" class="btn-pill btn-dark">Add to Daily Log &amp; Preview</button>
+        </form>
+
+        <!-- Certificate Form -->
+        <form id="form-studio-cert" class="studio-form">
+          <div class="form-row">
+            <label>Certificate Title <input type="text" name="title" placeholder="e.g. Deep Learning Specialization" required /></label>
+            <label>Issuer <input type="text" name="issuer" placeholder="e.g. Coursera / DeepLearning.AI" required /></label>
+          </div>
+          <div class="form-row">
+            <label>Issue Date <input type="date" name="date" required /></label>
+            <label>Category <input type="text" name="category" placeholder="AI / ML, Cloud, Python..." value="AI & ML" /></label>
+          </div>
+          <div class="form-row">
+            <label>Credential ID (optional) <input type="text" name="credentialId" placeholder="ABC-12345" /></label>
+            <label>Verification URL (optional) <input type="url" name="verifyUrl" placeholder="https://..." /></label>
+          </div>
+          <label>Certificate Image URL or Data Path (optional) <input type="text" name="image" placeholder="assets/certs/my-cert.png or https://..." /></label>
+          <label>Notes (optional) <textarea name="notes" rows="2" placeholder="Key topics or capstone completed..."></textarea></label>
+          <label class="checkbox-row"><input type="checkbox" name="alsoLog" checked /> Also add a Daily Log entry for this certificate</label>
+          <button type="submit" class="btn-pill btn-dark">Add Certificate &amp; Preview</button>
+        </form>
+
+        <!-- Project Form -->
+        <form id="form-studio-project" class="studio-form">
+          <div class="form-row">
+            <label>Project Title <input type="text" name="title" placeholder="e.g. RAG Research Assistant" required /></label>
+            <label>Category
+              <select name="category">
+                <option value="AI & ML">AI &amp; ML</option>
+                <option value="Full-Stack">Full-Stack</option>
+                <option value="3D Simulations">3D Simulations</option>
+                <option value="Notebooks">Notebooks</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>Date <input type="date" name="date" required /></label>
+            <label>Status <input type="text" name="status" value="In Development" placeholder="Live Demo, On GitHub..." /></label>
+          </div>
+          <label>Short Summary <textarea name="shortDesc" rows="2" placeholder="One or two crisp sentences describing what it does..." required></textarea></label>
+          <div class="form-row">
+            <label>Tech Stack (comma-separated) <input type="text" name="stack" placeholder="Python, PyTorch, FastAPI" /></label>
+            <label>GitHub Repo URL <input type="url" name="repoUrl" placeholder="https://github.com/Tejas7575/..." /></label>
+          </div>
+          <div class="form-row">
+            <label>Live Demo URL (optional) <input type="url" name="liveUrl" placeholder="https://..." /></label>
+            <label>Cover Image Path (optional) <input type="text" name="cover" placeholder="assets/projects/cover-ml.png" /></label>
+          </div>
+          <label class="checkbox-row"><input type="checkbox" name="alsoLog" checked /> Also add a Daily Log entry for this project</label>
+          <button type="submit" class="btn-pill btn-dark">Add Project &amp; Preview</button>
+        </form>
+
+        <!-- Publish Live Tab -->
+        <div id="studio-publish" class="studio-form">
+          <div class="publish-cards">
+            <div class="pub-card">
+              <strong>Option 1 · Download or Copy JSON (Zero setup)</strong>
+              <p>Download the updated <code>portfolio.json</code> and drop it into <code>data/portfolio.json</code> on GitHub.</p>
+              <div class="pub-actions">
+                <button type="button" class="btn-pill btn-dark" id="btn-download-json">Download portfolio.json</button>
+                <button type="button" class="btn-pill btn-outline" id="btn-copy-json">Copy JSON</button>
+                <a href="https://github.com/Tejas7575/Tejas7575.github.io/edit/main/data/portfolio.json" target="_blank" rel="noopener noreferrer" class="btn-pill btn-outline">Open on GitHub ↗</a>
+              </div>
+            </div>
+
+            <div class="pub-card">
+              <strong>Option 2 · 1-Click Publish Live via GitHub API</strong>
+              <p>Paste a GitHub Fine-Grained Personal Access Token with <em>Contents: Read &amp; Write</em> on <code>Tejas7575.github.io</code>. It stays strictly in your own browser—never stored in the repo.</p>
+              <div class="form-row">
+                <label>Repository <input type="text" id="pub-repo" value="Tejas7575/Tejas7575.github.io" /></label>
+                <label>Branch <input type="text" id="pub-branch" value="main" /></label>
+              </div>
+              <label>GitHub Token <input type="password" id="pub-token" placeholder="github_pat_..." autocomplete="off" /></label>
+              <label class="checkbox-row"><input type="checkbox" id="pub-remember" /> Remember token in this browser only</label>
+              <label>Commit message <input type="text" id="pub-msg" value="Update daily portfolio log" /></label>
+              <div class="pub-actions">
+                <button type="button" class="btn-pill btn-dark" id="btn-publish-github">Commit &amp; Publish Live</button>
+                <button type="button" class="btn-pill btn-outline" id="btn-reset-draft">Reset Local Draft</button>
+              </div>
+              <p class="pub-status" id="pub-status" role="status"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/lab-scene.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
